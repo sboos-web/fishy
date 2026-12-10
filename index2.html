@@ -1,0 +1,2090 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bite Forecast — Precision Local Fishing Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  /* Core Palette - Abyssal Marine & Warm Copper Instrumentation */
+  --bg-abyss: #050d15;
+  --bg-surface: #0a1724;
+  --bg-surface-elevated: #0f2133;
+  --bg-glass: rgba(9, 22, 35, 0.78);
+  --bg-glass-heavy: rgba(6, 15, 24, 0.92);
+  
+  --ink-primary: #f4f1ea;
+  --ink-secondary: #a8b8c8;
+  --ink-muted: #6e8296;
+  
+  --accent-copper: #e57a44;
+  --accent-copper-hover: #f28f5c;
+  --accent-copper-ink: #1a0902;
+  --accent-teal: #4fd1c5;
+  --accent-amber: #f6ad55;
+  --accent-danger: #fc8181;
+
+  --border-subtle: rgba(244, 241, 234, 0.09);
+  --border-medium: rgba(244, 241, 234, 0.16);
+  --border-accent: rgba(229, 122, 68, 0.45);
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Spacing & Layout */
+  --container-max: 1120px;
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-full: 9999px;
+
+  /* Elevation */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-abyss);
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-abyss);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.12;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+a {
+  color: var(--accent-copper);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--accent-copper-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--accent-copper);
+  background: var(--accent-copper);
+  color: var(--accent-copper-ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.925rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--accent-copper-hover);
+  border-color: var(--accent-copper-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(229, 122, 68, 0.28);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-ghost {
+  background: rgba(244, 241, 234, 0.04);
+  border-color: var(--border-medium);
+  color: var(--ink-primary);
+}
+
+.btn-ghost:hover {
+  background: rgba(244, 241, 234, 0.1);
+  border-color: rgba(244, 241, 234, 0.3);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------- Atmospheric Backdrop ---------- */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #07131e;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 55%;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1.6s ease, transform 8s ease-out;
+  filter: saturate(0.88) brightness(0.75);
+}
+
+.bg.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 50% 38%, rgba(5, 13, 21, 0.25) 0%, rgba(5, 13, 21, 0.85) 85%),
+    linear-gradient(180deg, rgba(5, 13, 21, 0.55) 0%, rgba(5, 13, 21, 0.3) 45%, var(--bg-abyss) 100%);
+}
+
+/* Subtle nautical grid overlay */
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-image: 
+    linear-gradient(to right, rgba(244, 241, 234, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 234, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ---------- Top Navigation Bar ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1.25rem, 4vw, 2.5rem);
+  background: linear-gradient(180deg, rgba(5, 13, 21, 0.85) 0%, rgba(5, 13, 21, 0) 100%);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.topbar.scrolled {
+  background: rgba(5, 13, 21, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-copper);
+  display: grid;
+  place-items: center;
+  background: rgba(229, 122, 68, 0.12);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* ---------- Hero / Landing ---------- */
+.hero {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5.5rem 1.5rem 3.5rem;
+  text-align: center;
+}
+
+.hero-inner {
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent-teal);
+  background: rgba(79, 209, 197, 0.08);
+  border: 1px solid rgba(79, 209, 197, 0.24);
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--r-full);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-teal);
+  box-shadow: 0 0 8px var(--accent-teal);
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 6.5vw, 4.75rem);
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.hero h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent-copper);
+}
+
+.hero .lede {
+  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+  max-width: 32rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+/* Precision Sonar / Compass Trigger */
+.sonar-stage {
+  position: relative;
+  width: clamp(176px, 22vw, 230px);
+  aspect-ratio: 1;
+  margin: 0.75rem 0;
+  display: grid;
+  place-items: center;
+}
+
+.sonar-ring {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  border: 1px dashed rgba(244, 241, 234, 0.18);
+  animation: spinSlow 48s linear infinite;
+  pointer-events: none;
+}
+
+.sonar-ring-inner {
+  position: absolute;
+  inset: -5%;
+  border-radius: 50%;
+  border: 1px solid rgba(79, 209, 197, 0.2);
+  pointer-events: none;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 122, 68, 0.35) 0%, rgba(79, 209, 197, 0.15) 55%, transparent 75%);
+  filter: blur(18px);
+  transform: scale(1.15);
+  opacity: 0.65;
+  transition: transform 1.8s ease-out, opacity 1.8s ease-out;
+  pointer-events: none;
+}
+
+.glow.boost {
+  transform: scale(1.75);
+  opacity: 1;
+  transition: transform 0.35s ease-out, opacity 0.35s ease-out;
+}
+
+.orb {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(244, 241, 234, 0.28);
+  background: 
+    radial-gradient(circle at 32% 28%, rgba(30, 68, 102, 0.92) 0%, rgba(10, 25, 41, 0.96) 65%, rgba(5, 13, 21, 0.99) 100%);
+  box-shadow: 
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 -12px 24px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.orb:hover {
+  transform: scale(1.03);
+  border-color: var(--accent-copper);
+  box-shadow: 
+    0 24px 56px rgba(0, 0, 0, 0.75),
+    0 0 0 6px rgba(229, 122, 68, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.orb.held {
+  transform: scale(0.94);
+}
+
+.orb svg {
+  width: 48%;
+  height: auto;
+  overflow: visible;
+  transition: transform 0.3s ease;
+}
+
+.orb:hover svg {
+  transform: translateX(3px);
+}
+
+.orb-cta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  opacity: 0.85;
+}
+
+.orb.busy {
+  animation: sonarPulse 1.4s ease-in-out infinite;
+  border-color: var(--accent-teal);
+}
+
+@keyframes sonarPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(79, 209, 197, 0.45), 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 0 22px rgba(79, 209, 197, 0), 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+}
+
+.hero-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+#heroStatus {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  background: rgba(10, 23, 36, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  padding: 0.5rem 1rem;
+  border-radius: var(--r-full);
+  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- Deep Report View ---------- */
+#deep {
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(6, 16, 26, 0.94) 0%, var(--bg-abyss) 180px);
+  border-top: 1px solid var(--border-medium);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding-bottom: 5rem;
+}
+
+/* Sticky Sub-header Telemetry Bar */
+.report-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(5, 13, 21, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+}
+
+.report-nav-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--r-xs);
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-pill:hover {
+  background: rgba(244, 241, 234, 0.06);
+  color: var(--ink-primary);
+}
+
+.content {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  counter-reset: sec;
+}
+
+/* Report Header */
+.page-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1.5rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border-medium);
+}
+
+.page-head-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-copper);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.page-head h2 {
+  font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+  color: var(--ink-primary);
+}
+
+#place {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  margin-top: 0.5rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--r-xs);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  color: var(--ink-primary);
+}
+
+.chip.teal {
+  border-color: rgba(79, 209, 197, 0.3);
+  color: var(--accent-teal);
+  background: rgba(79, 209, 197, 0.07);
+}
+
+/* Dashboard Bento Row for Potential + Today's Read */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+/* Section Cards */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  padding: clamp(1.35rem, 3vw, 2rem);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.9rem;
+}
+
+.card h3.sec {
+  counter-increment: sec;
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  color: var(--ink-primary);
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.card h3.sec::before {
+  content: counter(sec, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent-copper);
+}
+
+/* Metrics */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 0.85rem;
+}
+
+.grid.days {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+}
+
+.metric {
+  padding: 1rem 1.1rem;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.metric.highlight {
+  border-color: var(--border-accent);
+  background: linear-gradient(145deg, rgba(229, 122, 68, 0.12) 0%, var(--bg-surface-elevated) 100%);
+}
+
+.metric span.label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.metric b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.65rem;
+  line-height: 1.1;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.metric span.sub {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+.card-note {
+  font-size: 0.925rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+.card-footnote {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.85rem;
+}
+
+/* 5-Day Trend Cards */
+.metric.day {
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.day-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.day-date {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-teal);
+}
+
+.day-temp {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 0.2rem;
+}
+
+.day-desc {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  text-transform: capitalize;
+}
+
+.wx {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-sm);
+  background: rgba(5, 13, 21, 0.55);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+}
+
+.wx svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.baro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.baro.rising { color: var(--accent-teal); }
+.baro.falling { color: var(--accent-amber); }
+.baro.steady { color: var(--ink-muted); }
+.baro svg { flex: 0 0 13px; }
+
+/* Species Cards */
+#fishList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fish {
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.35rem;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  transition: border-color 0.2s ease;
+}
+
+.fish:hover {
+  border-color: var(--border-medium);
+}
+
+.fish-art {
+  width: 140px;
+  height: 220px;
+  background: #07121c;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  align-self: start;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+.fish-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.fish-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fish-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.fish-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.fish h4 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.fish-rank {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--accent-copper);
+  margin-right: 0.25rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  background: rgba(79, 209, 197, 0.1);
+  border: 1px solid rgba(79, 209, 197, 0.25);
+  border-radius: var(--r-xs);
+  padding: 0.22rem 0.6rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  gap: 0.55rem 1rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: rgba(5, 13, 21, 0.45);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+}
+
+dt {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-top: 0.15rem;
+}
+
+dd {
+  margin: 0;
+  font-size: 0.925rem;
+  color: var(--ink-primary);
+  line-height: 1.5;
+}
+
+.fish-note {
+  font-size: 0.925rem;
+  color: var(--ink-secondary);
+}
+
+.record {
+  padding: 0.85rem 1rem;
+  background: rgba(246, 173, 85, 0.07);
+  border: 1px solid rgba(246, 173, 85, 0.25);
+  border-left: 3px solid var(--accent-amber);
+  border-radius: var(--r-sm);
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.record b {
+  color: var(--accent-amber);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.credit {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+/* Two-Column Secondary Grid (Timing + Where to Start) */
+.two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+/* Boat Launches */
+.launch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.launch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+
+.launch b {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.launch .meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin-top: 0.2rem;
+  display: block;
+}
+
+/* Where to Start List */
+#locations ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#locations li {
+  position: relative;
+  padding-left: 1.35rem;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+#locations li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-mono);
+  color: var(--accent-copper);
+  font-weight: 600;
+}
+
+#locations li b {
+  color: var(--ink-primary);
+}
+
+/* References Grid */
+.refs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0.85rem;
+}
+
+.refs li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.refs li:hover {
+  border-color: var(--border-medium);
+  transform: translateY(-1px);
+}
+
+.ref-link {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ref-link:hover {
+  color: var(--accent-copper);
+}
+
+.ref-desc {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* Switch Location Banner */
+.switch-card {
+  background: linear-gradient(135deg, var(--bg-surface-elevated) 0%, rgba(229, 122, 68, 0.1) 100%);
+  border: 1px solid var(--border-accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.switch-copy {
+  max-width: 540px;
+}
+
+/* Footer */
+.site-footer {
+  max-width: var(--container-max);
+  margin: 3.5rem auto 0;
+  padding: 2rem clamp(1rem, 4vw, 2rem) 0;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- Modal Dialog ---------- */
+dialog {
+  border: 1px solid var(--border-medium);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  padding: 1.75rem;
+  width: min(480px, calc(100vw - 2rem));
+  font-family: var(--font-sans);
+  box-shadow: var(--shadow-lg);
+}
+
+dialog::backdrop {
+  background: rgba(3, 8, 14, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+dialog h2 {
+  font-size: 1.65rem;
+  margin-bottom: 0.35rem;
+}
+
+dialog p {
+  font-size: 0.92rem;
+}
+
+label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+  margin: 1.25rem 0 0.45rem;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-height: 46px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-abyss);
+  color: var(--ink-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent-copper);
+  box-shadow: 0 0 0 3px rgba(229, 122, 68, 0.2);
+}
+
+input[type="text"]::placeholder {
+  color: var(--ink-muted);
+}
+
+dialog .btn-row {
+  margin-top: 1.25rem;
+}
+
+#results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+#results .btn {
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+#locMsg {
+  margin-top: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent-teal);
+}
+
+/* ---------- Animations ---------- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-inner > * {
+  animation: fadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-inner > *:nth-child(1) { animation-delay: 0.05s; }
+.hero-inner > *:nth-child(2) { animation-delay: 0.14s; }
+.hero-inner > *:nth-child(3) { animation-delay: 0.22s; }
+.hero-inner > *:nth-child(4) { animation-delay: 0.3s; }
+.hero-inner > *:nth-child(5) { animation-delay: 0.38s; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 920px) {
+  .overview-grid,
+  .two-col-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .chips {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .fish {
+    grid-template-columns: 1fr;
+    padding: 1.15rem;
+  }
+
+  .fish-art {
+    width: 130px;
+    height: 195px;
+  }
+
+  dl {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  dt {
+    margin-top: 0.45rem;
+  }
+
+  dt:first-child {
+    margin-top: 0;
+  }
+
+  .btn-row .btn {
+    flex: 1 1 100%;
+  }
+
+  .record {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sonar-ring, .orb.busy, .hero-inner > * { animation: none; }
+  .bg, .glow, .btn, .orb { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="bg" id="bgA"></div>
+  <div class="bg" id="bgB"></div>
+  <div class="scrim"></div>
+</div>
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a href="#top" class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="15" height="10" viewBox="0 0 120 70" fill="none" stroke="#e57a44" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 35 Q52 -2 100 36 L114 52"/>
+        <path d="M6 35 Q52 72 100 34 L114 18"/>
+      </svg>
+    </span>
+    <span>Bite Forecast</span>
+  </a>
+  <div class="nav-actions">
+    <button class="btn btn-ghost btn-sm" id="navSearchBtn" type="button">Search Waterbody</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- LANDING HERO -->
+  <section class="hero" id="top" aria-labelledby="heroTitle">
+    <div class="hero-inner">
+      <span class="eyebrow">Field Telemetry &amp; Bite Index</span>
+      <h1 id="heroTitle">Read the water before you <em>cast.</em></h1>
+      <p class="lede">Instant barometric trends, regional species tactics, and public boat access synthesized for your exact coordinates.</p>
+      
+      <div class="sonar-stage">
+        <div class="sonar-ring" aria-hidden="true"></div>
+        <div class="sonar-ring-inner" aria-hidden="true"></div>
+        <div class="glow" id="glow" aria-hidden="true"></div>
+        <button class="orb" id="goBtn" type="button" aria-label="Generate fishing plan using my current location">
+          <svg viewBox="0 0 120 70" fill="none" stroke="#f4f1ea" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 35 Q52 -2 100 36 L114 52"/>
+            <path d="M6 35 Q52 72 100 34 L114 18"/>
+          </svg>
+          <span class="orb-cta">Scan Location</span>
+        </button>
+      </div>
+
+      <div class="hero-controls">
+        <p id="heroStatus" role="status" aria-live="polite">Tap the sonar emblem to read GPS coordinates.</p>
+        <button class="btn btn-ghost btn-sm" id="altHero" type="button">Or enter a lake, river, or town manually</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELEMETRY & FIELD REPORT -->
+  <div id="deep" hidden>
+    <nav class="report-nav" aria-label="Report sections">
+      <div class="report-nav-inner">
+        <div class="nav-pills">
+          <a class="nav-pill" href="#sec-overview">01 Conditions</a>
+          <a class="nav-pill" href="#sec-species">02 Target Species</a>
+          <a class="nav-pill" href="#sec-strategy">03 Timing &amp; Tactics</a>
+          <a class="nav-pill" href="#sec-trend">04 Barometer</a>
+          <a class="nav-pill" href="#sec-launches">05 Launches</a>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="toTop">↑ Surface</button>
+      </div>
+    </nav>
+
+    <div class="content" id="plan" tabindex="-1">
+      <header class="page-head">
+        <div>
+          <span class="page-head-kicker">Local Angling Dossier</span>
+          <h2>Your fishing plan</h2>
+          <p id="place">Acquiring coordinates…</p>
+        </div>
+        <div class="chips">
+          <span class="chip teal" id="season">Seasonal pattern</span>
+          <span class="chip" id="biomeChip">Biome</span>
+          <span class="chip" id="updated">Live weather</span>
+        </div>
+      </header>
+
+      <!-- 01 & 02 OVERVIEW BENTO -->
+      <div class="overview-grid" id="sec-overview">
+        <section class="card" aria-labelledby="h-pot">
+          <div class="card-header">
+            <h3 class="sec" id="h-pot">Fishing Potential</h3>
+          </div>
+          <div class="grid">
+            <div class="metric highlight">
+              <span class="label">Today’s Fishability</span>
+              <b id="todayScore">— / 100</b>
+              <span class="sub">Wind &amp; surface comfort index</span>
+            </div>
+            <div class="metric">
+              <span class="label">Regional Index</span>
+              <b id="qualityScore">— / 100</b>
+              <span class="sub" id="qualityLabel">Freshwater habitat score</span>
+            </div>
+          </div>
+          <p class="card-note" id="qualityReason">Regional score compares freshwater habitat, species diversity, and season length.</p>
+        </section>
+
+        <section class="card" aria-labelledby="h-read">
+          <div class="card-header">
+            <h3 class="sec" id="h-read">Surface Conditions</h3>
+          </div>
+          <div class="grid">
+            <div class="metric">
+              <span class="label">Air Temp</span>
+              <b id="nowTemp">—</b>
+              <span class="sub">Multi-station consensus</span>
+            </div>
+            <div class="metric">
+              <span class="label">Wind Vector</span>
+              <b id="wind">—</b>
+              <span class="sub">Surface speed &amp; heading</span>
+            </div>
+            <div class="metric">
+              <span class="label">High / Low</span>
+              <b id="todayRange">—</b>
+              <span class="sub">24-hour thermal range</span>
+            </div>
+            <div class="metric">
+              <span class="label">Precip Risk</span>
+              <b id="rain">—</b>
+              <span class="sub">Peak daily probability</span>
+            </div>
+          </div>
+          <p class="card-note" id="weatherSummary">Loading current, recent, and upcoming weather telemetry…</p>
+        </section>
+      </div>
+
+      <!-- 03 TOP SPECIES -->
+      <section class="card" id="sec-species" aria-labelledby="h-fish">
+        <div class="card-header">
+          <h3 class="sec" id="h-fish">Top Three Target Species</h3>
+        </div>
+        <div id="fishList"><p class="card-note">Building recommendations from your location and seasonal pattern…</p></div>
+      </section>
+
+      <!-- 04 & 05 TIMING + WHERE TO START -->
+      <div class="two-col-grid" id="sec-strategy">
+        <section class="card" aria-labelledby="h-time">
+          <div class="card-header">
+            <h3 class="sec" id="h-time">Prime Bite Windows</h3>
+          </div>
+          <div class="grid">
+            <div class="metric highlight">
+              <span class="label">Primary Window</span>
+              <b id="bestWindow">Dawn / Dusk</b>
+              <span class="sub">Peak feeding activity</span>
+            </div>
+            <div class="metric">
+              <span class="label">Secondary Window</span>
+              <b id="backupWindow">Midday Warm-up</b>
+              <span class="sub">Backup staging period</span>
+            </div>
+          </div>
+          <p class="card-note" id="timingReason">Low light often improves bites; warming afternoon hours can help in cooler seasons.</p>
+        </section>
+
+        <section class="card" aria-labelledby="h-where">
+          <div class="card-header">
+            <h3 class="sec" id="h-where">Tactical Starting Points</h3>
+          </div>
+          <div id="locations"></div>
+        </section>
+      </div>
+
+      <!-- 06 WEATHER & BAROMETRIC TREND -->
+      <section class="card" id="sec-trend" aria-labelledby="h-trend">
+        <div class="card-header">
+          <h3 class="sec" id="h-trend">Barometric &amp; Weather Trend (5-Day Window)</h3>
+        </div>
+        <div id="trend"><p class="card-note">Loading weather history and forecast…</p></div>
+      </section>
+
+      <!-- 07 BOAT LAUNCHES -->
+      <section class="card" id="sec-launches" aria-labelledby="h-launch">
+        <div class="card-header">
+          <h3 class="sec" id="h-launch">Nearby Public Boat Launches</h3>
+        </div>
+        <div id="launches"><p class="card-note">Querying OpenStreetMap slipway registry…</p></div>
+        <p class="card-footnote">Launch data sourced from OpenStreetMap contributors. Confirm ramp conditions, access fees, and water levels prior to trailering.</p>
+      </section>
+
+      <!-- 08 REFERENCES -->
+      <section class="card" aria-labelledby="h-refs">
+        <div class="card-header">
+          <h3 class="sec" id="h-refs">Local Reports &amp; Telemetry Sources</h3>
+        </div>
+        <ul class="refs" id="sources"></ul>
+        <p class="card-footnote">Local reports serve as regional indicators rather than spot guarantees. Verify local licensing and seasonal regulations before fishing.</p>
+      </section>
+
+      <!-- 09 CHANGE LOCATION -->
+      <section class="card switch-card" aria-labelledby="h-alt">
+        <div class="switch-copy">
+          <h3 class="sec" id="h-alt">Scout Another Waterbody</h3>
+          <p class="card-note" style="margin-top:0.45rem;">Generate a complete weather, barometric, and species brief for any lake, river, or coastline worldwide.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="altBtn">Choose Location</button>
+          <button class="btn btn-ghost" type="button" id="useMine">Use Current GPS</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <span>Bite Forecast · Scores &amp; activity windows are environmental estimates.</span>
+      <span>Imagery: Wikimedia Commons · Records: NY DEC &amp; IGFA</span>
+    </footer>
+  </div>
+</main>
+
+<!-- ALTERNATE LOCATION MODAL -->
+<dialog id="locDialog" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle">Select Waterbody or Town</h2>
+  <p>Enter a lake, river, coastline, or municipality to generate its forecast.</p>
+  <form id="locForm" method="dialog" onsubmit="return false">
+    <label for="locInput">Destination Query</label>
+    <input type="text" id="locInput" autocomplete="off" placeholder="e.g. Cayuga Lake, NY or Kenai River, AK" required>
+    <div class="btn-row">
+      <button class="btn" type="submit" id="locSearch">Search Coordinates</button>
+      <button class="btn btn-ghost" type="button" id="locClose">Cancel</button>
+    </div>
+  </form>
+  <p id="locMsg" role="status" aria-live="polite"></p>
+  <div id="results"></div>
+</dialog>
+
+<noscript>
+  <p style="position:relative;z-index:50;padding:1rem;background:#050d15;color:#f4f1ea;border-bottom:1px solid #e57a44">
+    JavaScript is required to fetch live weather telemetry and build your fishing plan.
+  </p>
+</noscript>
+
+<script>
+const $ = id => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (n, unit='°F') => n == null ? '—' : `${Math.round(n)}${unit}`;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateLabel = s => new Date(s+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const timeLabel = s => new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+
+/* Topbar scroll state */
+addEventListener('scroll', () => {
+  $('topbar').classList.toggle('scrolled', scrollY > 40);
+}, { passive: true });
+
+/* Weather Iconography */
+const CLOUD_PATH='M11 26 a8 8 0 0 1 -1 -16 a11 11 0 0 1 21 -3 a9 9 0 0 1 3 19 Z';
+function cloudSvg(x,y,k,fill,stroke){return `<g transform="translate(${x} ${y}) scale(${k})"><path d="${CLOUD_PATH}" fill="${fill}" stroke="${stroke}" stroke-width="${1.6/k}" stroke-linejoin="round"/></g>`}
+function sunSvg(cx,cy,r){let rays='';for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);rays+=`<line x1="${cx+c*(r+3)}" y1="${cy+s*(r+3)}" x2="${cx+c*(r+7)}" y2="${cy+s*(r+7)}"/>`}return `<g stroke="#f6ad55" stroke-width="2" stroke-linecap="round">${rays}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f6ad55"/>`}
+
+function wxIcon(cloud,precipMm,code){
+  const snow=[71,73,75,77,85,86].includes(code), storm=[95,96,99].includes(code);
+  let g='';
+  if(cloud<20) g+=sunSvg(32,26,10);
+  else if(cloud<50) g+=sunSvg(22,20,8)+cloudSvg(14,18,1.1,'#e9f1f4','#7f9aa6');
+  else if(cloud<80) g+=sunSvg(21,17,7)+cloudSvg(8,14,1.25,'#dbe5ea','#6f8793');
+  else g+=cloudSvg(4,6,.8,'#8ea1ac','#5a6e79')+cloudSvg(8,12,1.2,'#c3cfd6','#62767f');
+  const hasCloud=cloud>=50||precipMm>0.2||snow||storm;
+  const top=hasCloud?(cloud<80?46:47):0;
+  if(hasCloud&&(precipMm>0.2||snow||storm)){
+    if(snow){ for(const [x,y] of [[22,52],[32,56],[42,52]])g+=`<g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><line x1="${x-3}" y1="${y}" x2="${x+3}" y2="${y}"/><line x1="${x}" y1="${y-3}" x2="${x}" y2="${y+3}"/></g>`; }
+    else if(storm){ g+='<path d="M33 41 L26 52 H32 L29 61 L40 48 H34 L37 41Z" fill="#f6ad55" stroke="#b38a1d" stroke-width="1" stroke-linejoin="round"/>'; }
+    else{ const n=precipMm>8?4:precipMm>2?3:2, xs=n===2?[26,38]:n===3?[22,32,42]:[18,27,36,45], len=precipMm>8?9:precipMm>2?7:5;
+      for(const x of xs)g+=`<line x1="${x}" y1="${top-1}" x2="${x-2.5}" y2="${top-1+len}" stroke="#4fd1c5" stroke-width="2.4" stroke-linecap="round"/>`; }
+  }
+  return `<svg viewBox="0 0 64 64" width="38" height="38" role="img" aria-hidden="true">${g}</svg>`;
+}
+function compass(deg){return ['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]}
+function weatherText(code){
+ if(code===0)return 'clear'; if([1,2].includes(code))return 'partly cloudy'; if(code===3)return 'overcast';
+ if([45,48].includes(code))return 'foggy'; if([51,53,55,61,63,65,80,81,82].includes(code))return 'wet / rainy';
+ if([71,73,75,77,85,86].includes(code))return 'snowy'; if([95,96,99].includes(code))return 'thunderstorms'; return 'mixed';
+}
+
+/* ================= BACKDROP DECKS ================= */
+const FP = f => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=1920`;
+const FEAT = ' incategory:"Featured pictures on Wikimedia Commons"';
+const BACKDROPS = {
+  default:{label:'Open water',size:20,
+    seeds:['DFC 1877 Boats drifting on calm water as a pink-and-purple sunset paints the horizon.jpg'],
+    queries:['fishing boats calm sea sunrise horizon','fishing boats sunset horizon calm water','small fishing boats lake sunrise horizon','fishing boats anchored sea morning mist','fishing boats fleet sea golden hour','fishing boats dawn ocean horizon','fishermen boats calm bay sunrise'],
+    fallback:'linear-gradient(160deg,#162b40,#091522 55%,#050d15)'},
+  temperate:{label:'Temperate',size:5,
+    seeds:['Foggy Watch Hill Cove sunrise.jpg','Little trout bay sunrise.jpg'],
+    queries:['fishing boats lake sunrise horizon','fishing boats harbor dawn calm water','fishing boats Atlantic coast sunrise','lobster boats morning horizon','fishing boats Baltic sea sunset'],
+    fallback:'linear-gradient(160deg,#1b354d,#0b1929 55%,#050d15)'},
+  arctic:{label:'Arctic',size:2,
+    seeds:['Bat og isfjell pa Gronland.jpg','Disko-bay-icebergs.jpg'],
+    queries:['fishing boat Greenland icebergs sea','fishing boats Lofoten Norway sea horizon','fishing boat Svalbard sea ice','fishing boats Iceland sea midnight sun'],
+    fallback:'linear-gradient(160deg,#254359,#0f2233 55%,#050d15)'},
+  tropical:{label:'Tropical',size:5,
+    seeds:['DFC 0336 A lone fishing boat glides across a sun-sparkled sea under a pale cloud-streaked sky.jpg','DFC 1877 Boats drifting on calm water as a pink-and-purple sunset paints the horizon.jpg'],
+    queries:['fishing boats tropical sea sunset horizon','longtail boats Thailand sunrise sea','outrigger fishing boats Philippines sunrise','dhow fishing boats Zanzibar sunset','fishing boats Maldives horizon'],
+    fallback:'linear-gradient(160deg,#143d4d,#08202c 55%,#050d15)'},
+  swamp:{label:'Swamp / wetland',size:5,
+    seeds:['Atchafalaya Basin.jpg','Barataria Preserve Louisiana Sunset.jpg'],
+    queries:['fishing boat bayou Louisiana water','boat swamp cypress trees fishing','fishing boat Everglades water sunrise','johnboat marsh sunrise','fishing boat wetland mist morning'],
+    fallback:'linear-gradient(160deg,#1f3329,#0d1a16 55%,#050d15)'}
+};
+const BAD_BG=/map|chart|diagram|painting|drawing|logo|flag|stamp|poster|model|toy|aquarium|museum|cargo|container|tanker|warship|navy|military|ferry|cruise|yacht|sailing|regatta|race|portrait|interior|aerial|drone|satellite|sketch|engraving|lithograph|postcard/i;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+async function commonsSearch(q,limit=30){
+  const u=`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=${limit}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1920`;
+  const j=await (await fetch(u)).json();
+  return Object.values((j.query&&j.query.pages)||{}).map(p=>({title:p.title||'',ii:p.imageinfo&&p.imageinfo[0],rank:p.index||99}))
+    .filter(x=>x.ii&&x.ii.mime==='image/jpeg'&&x.ii.width>=2000&&x.ii.width/x.ii.height>=1.4&&x.ii.width/x.ii.height<=3.2&&!BAD_BG.test(x.title))
+    .sort((a,b)=>a.rank-b.rank).map(x=>x.ii.thumburl||x.ii.url);
+}
+const deckCache={};
+async function buildDeck(key){
+  if(deckCache[key])return deckCache[key];
+  const cfg=BACKDROPS[key], jobs=[];
+  for(const q of cfg.queries){jobs.push(commonsSearch(q+FEAT).catch(()=>[]));jobs.push(commonsSearch(q).catch(()=>[]));}
+  const timeout=new Promise(r=>setTimeout(()=>r('timeout'),4500));
+  const found=await Promise.race([Promise.all(jobs),timeout]);
+  const live=found==='timeout'?[]:[].concat(...found);
+  const seeds=cfg.seeds.map(FP);
+  const deck=[...new Set([...live.slice(0,Math.max(0,cfg.size-seeds.length)),...seeds,...live])].slice(0,cfg.size);
+  return deckCache[key]=deck;
+}
+let activeLayer='A', currentBiome=null;
+function tryLoad(urls){
+  return new Promise((resolve,reject)=>{
+    let i=0;
+    const next=()=>{ if(i>=urls.length)return reject(); const img=new Image(); const u=urls[i++]; img.onload=()=>resolve(u); img.onerror=next; img.referrerPolicy='no-referrer'; img.src=u; };
+    next();
+  });
+}
+async function setBackdrop(biome){
+  if(biome===currentBiome)return; currentBiome=biome;
+  const cfg=BACKDROPS[biome], incoming=activeLayer==='A'?$('bgB'):$('bgA'), outgoing=activeLayer==='A'?$('bgA'):$('bgB');
+  let bg=cfg.fallback;
+  try{ const deck=shuffle(await buildDeck(biome)); bg=`url("${await tryLoad(deck)}")`; }catch(e){}
+  if(currentBiome!==biome)return;
+  incoming.style.backgroundImage=bg; incoming.classList.add('show'); outgoing.classList.remove('show');
+  activeLayer=activeLayer==='A'?'B':'A';
+}
+
+/* ================= BIOME & SEASON ================= */
+function biomeFor(lat,lon){
+  if(Math.abs(lat)>=60)return 'arctic';
+  if(lat>=24.5&&lat<=33.5&&lon>=-95.5&&lon<=-79.5)return 'swamp';
+  if(Math.abs(lat)<=23.5)return 'tropical';
+  return 'temperate';
+}
+function seasonFor(lat){
+  if(Math.abs(lat)<=23.5)return 'tropical';
+  const m=new Date().getMonth(); let s=[3,3,0,0,0,1,1,1,2,2,2,3][m];
+  if(lat<0)s=(s+2)%4; return ['spring','summer','fall','winter'][s];
+}
+const SEASON_TIP={
+  spring:'Warming water pulls fish shallow; try sun-warmed banks, inflows and protected bays.',
+  summer:'Heat pushes the best bites to dawn and dusk; look for shade, depth or moving water in the middle of the day.',
+  fall:'Fish are feeding up for winter; follow bait and cooler, stable water.',
+  winter:'Cold water slows fish; downsize lures, fish slowly and favor deeper, stable water.',
+  tropical:'Warm water keeps fish active year-round; fish dawn, dusk, tides and shade.'
+};
+const SEASON_LABEL={spring:'Spring pattern',summer:'Summer pattern',fall:'Fall pattern',winter:'Winter pattern',tropical:'Year-round warm-water pattern'};
+
+/* ================= SPECIES ================= */
+const SPECIES={
+ brownTrout:{name:'Brown trout',wiki:'Brown trout',art:'trout',tag:'Cool-water classic',where:'Shallow shoreline, pier edges and creek mouths, often 2–10 ft when staging. In streams, work deeper pools and current seams.',lure:'3/8–1 oz bright spoons (Little Cleo, Kastmaster); in streams, drift beads or egg sacs under a float.',time:'First light and the last 2 hours before dark; cloudy periods can extend the bite.',note:'Browns often stage near tributaries and accessible shoreline when water is cool.'},
+ steelhead:{name:'Steelhead',wiki:'Steelhead',art:'trout',tag:'Tributary favorite',where:'Tributaries: deeper pools, tailouts and current seams; lake-staging fish can be close to shore near creek mouths.',lure:'Egg sacs or beads under a float; small pink, orange or white jigs. Downsize in clear, low water.',time:'Dawn through mid-morning, then late afternoon; prioritize stable flows and manageable clarity.',note:'Steelhead run tributaries when flows and temperatures allow; rain and flow changes can reposition fish.'},
+ yellowPerch:{name:'Yellow perch',wiki:'Yellow perch',art:'perch',tag:'Reliable schooling fish',where:'Schools near bottom, often 10–35 ft; check basin edges, channel breaks and weed edges, then adjust to sonar marks.',lure:'Live minnows or worms on a small perch rig; 1.5–2 in grubs or small blade baits just above bottom.',time:'Late morning through afternoon; move until you find a school, then stay on it.',note:'Perch group tightly. A depth map or sonar helps a lot.'},
+ walleye:{name:'Walleye',wiki:'Walleye',art:'walleye',tag:'Low-light specialist',where:'Rocky points, shoals, channel edges and steep breaks; usually close to bottom, with shallow evening movement possible.',lure:'1/4–3/8 oz jig with a 3–4 in paddletail or minnow; blade bait or crankbaits over structure.',time:'Last 90 minutes of daylight into the first hour after dark; cloudy afternoons are a backup.',note:'Find bait and hard-bottom structure first; walleye feed best in low light.'},
+ smallmouth:{name:'Smallmouth bass',wiki:'Smallmouth bass',art:'bass',tag:'Structure-oriented',where:'Rock, points, steep breaks and submerged humps; near bottom or suspended above deep structure. In rivers, current breaks behind boulders.',lure:'3–4 in finesse minnow on a 1/8–1/4 oz jighead, drop-shot minnow, tube jig or football jig.',time:'Late morning to mid-afternoon on stable, brighter days in cool water; dawn and dusk in summer.',note:'Slow presentations with long pauses win in cold water.'},
+ largemouth:{name:'Largemouth bass',wiki:'Largemouth bass',art:'bass',tag:'Cover-loving ambusher',where:'Weed edges, lily pads, docks, laydowns and shaded banks; deeper ledges in cold or very hot weather.',lure:'Texas-rigged soft plastics, spinnerbaits, jigs and topwaters over weeds; slow jigs in cold water.',time:'Dawn and dusk; overcast days can keep fish active all day.',note:'Fish tight to cover and make repeated casts to the same likely ambush spot.'},
+ channelCat:{name:'Channel catfish',wiki:'Channel catfish',art:'bass',tag:'Dependable bottom feeder',where:'Deep holes, outside river bends, channel edges and flats near dropoffs; shallow flats at night in warm weather.',lure:'Cut bait, chicken liver, nightcrawlers or stink bait on a slip-sinker rig.',time:'Evening into night; cloudy days can be productive.',note:'Chum lightly and be patient; scent travels well in current.'},
+ bluegill:{name:'Bluegill',wiki:'Bluegill',art:'perch',tag:'Easy, fun panfish',where:'Docks, weed edges, brush and shallow flats; deeper structure in cold weather.',lure:'Small jigs, tiny spinners, or a worm under a bobber on a light line.',time:'Mid-morning through late afternoon; fast action around warm spells.',note:'Great for beginners and kids; keep baits small.'},
+ crappie:{name:'Black crappie',wiki:'Black crappie',art:'perch',tag:'Schooling panfish',where:'Submerged brush, bridge pilings, docks and standing timber, usually 4–15 ft.',lure:'1/32–1/16 oz marabou or tube jigs, or small minnows under a slip bobber.',time:'Dawn, dusk and cloudy days; suspended fish may stay shallow in the evening.',note:'Once you find one crappie, there are usually more nearby.'},
+ bowfin:{name:'Bowfin',wiki:'Bowfin',art:'pike',tag:'Hard-fighting wetland fish',where:'Slow backwaters, flooded vegetation, canals and weedy bays.',lure:'Cut bait, live bait or weedless swim jigs and frogs.',time:'Morning and evening; very active in warm water.',note:'Bowfin are strong and toothy; use pliers and handle with care.'},
+ pike:{name:'Northern pike',wiki:'Northern pike',art:'pike',tag:'Aggressive predator',where:'Weed edges, shallow bays, creek mouths and drop-offs near cover; deeper in warm weather.',lure:'Large spoons, spinnerbaits, jerkbaits or big minnows; use a steel leader.',time:'Dawn through mid-morning and evening; cloudy days can last all day.',note:'Pike have sharp teeth. Use long-nose pliers and a leader.'},
+ euroPerch:{name:'European perch',wiki:'European perch',art:'perch',tag:'Reliable schooling fish',where:'Docks, reed edges, bridge pilings and drop-offs; schools often hold near bait.',lure:'Small spinners, jigs, worms or minnows near bottom.',time:'Mid-morning through late afternoon.',note:'Find the school and stay with it.'},
+ arcticChar:{name:'Arctic char',wiki:'Arctic char',art:'trout',tag:'Cold-water prize',where:'Cold lakes, river mouths, inlet and outlet currents; coastal rivers during runs.',lure:'Small spoons, spinners and flies in pink or orange; egg patterns near spawning areas.',time:'Dawn and dusk; bright daylight can be productive in the arctic summer.',note:'Check local regulations and seasons carefully; many char populations are sensitive.'},
+ lakeTrout:{name:'Lake trout',wiki:'Lake trout',art:'trout',tag:'Deep-water giant',where:'Deep, cold basins and rocky points; shallower near ice-out and in cooler seasons.',lure:'Heavy spoons, tube jigs or large minnow-style baits worked near the bottom.',time:'Early morning and evening; depth matters more than time in summer.',note:'Use heavier gear for deep water and handle fish quickly to protect them.'},
+ grayling:{name:'Arctic grayling',wiki:'Arctic grayling',art:'trout',tag:'Fun river fish',where:'Clear rivers and streams at pool heads, current seams and tailouts.',lure:'Small spinners, nymphs, dry flies or small spoons.',time:'Mid-morning through afternoon when insects are active.',note:'Grayling are delicate; wet your hands and keep them in the water.'},
+ peacock:{name:'Peacock bass',wiki:'Peacock bass',art:'bass',tag:'Warm-water powerhouse',where:'Lagoons, canals, rocky points, flooded timber and river mouths; wherever bait is concentrated.',lure:'Topwater plugs, jerkbaits, swimbaits and flies; bright colors in murky water.',time:'Morning and late afternoon; sun-warmed shallows midday.',note:'They hit hard; use strong line and a firm hookset.'},
+ tarpon:{name:'Tarpon',wiki:'Tarpon',art:'bass',tag:'Legendary gamefish',where:'Passes, inlets, bridges, channels and river mouths; rolling fish in tidal flows.',lure:'Live mullet, crabs, swimbaits or large flies; fish on the tide change.',time:'Moving-tide windows near dawn and dusk.',note:'Handle gently, release fish in the water and follow local rules.'},
+ snook:{name:'Common snook',wiki:'Common snook',art:'pike',tag:'Mangrove ambusher',where:'Mangrove edges, docks, inlets, bridges and shaded shoreline on moving tides.',lure:'Live pilchards, jigs, swimbaits and topwater plugs.',time:'Dawn, dusk and night; best on a moving tide.',note:'Check regulations carefully; snook seasons and slot limits vary.'},
+ barramundi:{name:'Barramundi',wiki:'Barramundi',art:'bass',tag:'Tropical estuary star',where:'Mangrove creeks, river mouths, rock bars and snags; moving water on the tide.',lure:'Soft-plastic swimbaits, hard-body minnows and live baitfish.',time:'Dawn, dusk and the first half of a rising tide.',note:'Fish structure and moving water; pay attention to local seasonal closures.'},
+ gtrevally:{name:'Giant trevally',wiki:'Giant trevally',art:'bass',tag:'Brute-force reef predator',where:'Reef edges, flats, channels and rocky points where bait is pushed.',lure:'Large poppers, stickbaits and jigs; heavy leader.',time:'Early morning and incoming tides.',note:'Use heavy tackle; handle with care and release if not keeping.'},
+ mahi:{name:'Mahi-mahi',wiki:'Mahi-mahi',art:'bass',tag:'Colorful offshore fish',where:'Floating debris, weed lines, current edges and temperature breaks offshore.',lure:'Trolled lures, cut bait or live bait near floating structure.',time:'Morning through midday in calm seas.',note:'Look for birds and floating debris; fast boats help cover water.'}
+};
+
+function speciesSet(biome,lat,lon,nearLake){
+  if(nearLake)return ['brownTrout','steelhead','yellowPerch'];
+  if(biome==='arctic')return ['arcticChar','lakeTrout','grayling'];
+  if(biome==='swamp')return ['largemouth','crappie','bowfin'];
+  if(biome==='tropical')return (lon>-120&&lon<-30)?['peacock','tarpon','snook']:['barramundi','gtrevally','mahi'];
+  if(lon>-30&&lat>35)return ['pike','euroPerch','brownTrout'];
+  if(lat<37.5&&lon<-60)return ['largemouth','channelCat','bluegill'];
+  return ['walleye','yellowPerch','smallmouth'];
+}
+
+/* ================= FISH PHOTOS ================= */
+const PHOTO_OVERRIDE={smallmouth:'Micropterus_dolomieu.jpg',walleye:'Sander_vitreus.jpg',largemouth:'Largemouth_Bass_on_Black.jpg'};
+const wikiCache={};
+async function wikiImage(title){
+  if(wikiCache[title]!==undefined)return wikiCache[title];
+  let src=null;
+  try{
+    const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));
+    if(r.ok){const j=await r.json(); src=j.thumbnail&&j.thumbnail.source||null;
+      if(src&&j.originalimage&&j.originalimage.width>=500)src=src.replace(/\/\d+px-/,'/500px-');}
+  }catch(e){}
+  return wikiCache[title]=src;
+}
+function fishArt(type){
+ const shapes={
+  walleye:{body:'M25 51 C48 19 116 17 164 49 L190 52 L164 58 C115 83 52 81 25 51Z',tail:'M25 51 L4 26 L9 51 L4 76Z',fin:'M68 29 Q95 4 124 28 M78 70 Q104 91 129 70',color:'#a8a77c',marks:'M63 27 L55 67 M87 21 L80 75 M111 23 L106 72'},
+  perch:{body:'M27 51 C48 18 119 15 162 50 C120 83 53 83 27 51Z',tail:'M27 51 L5 26 L10 51 L5 76Z',fin:'M58 28 Q90 2 126 27 Q92 20 58 28 M72 72 Q98 94 128 71',color:'#c7a45c',marks:'M67 27 L58 69 M87 22 L78 76 M108 24 L101 76 M128 32 L125 68'},
+  bass:{body:'M25 51 C43 18 115 12 163 49 C123 83 54 82 25 51Z',tail:'M25 51 L4 24 L8 51 L4 78Z',fin:'M65 27 Q91 4 119 27 Q91 22 65 27 M72 70 Q95 93 122 70',color:'#91b77b',marks:'M42 43 Q88 28 144 48 M45 52 Q91 39 145 54'},
+  trout:{body:'M23 51 C48 24 117 19 166 50 C119 80 52 78 23 51Z',tail:'M23 51 L4 25 L9 51 L4 77Z',fin:'M75 30 Q96 8 120 29 M77 68 Q102 89 126 69',color:'#b18d78',marks:'M45 45 Q93 35 148 49 M45 56 Q95 65 148 54'},
+  pike:{body:'M24 50 C59 31 116 31 168 47 L191 54 L166 60 C111 73 59 68 24 50Z',tail:'M25 50 L5 27 L10 50 L5 73Z',fin:'M76 35 Q98 17 120 35 M83 64 Q105 83 127 63',color:'#9aa879',marks:'M54 42 l8 8 m8 -10 l8 10 m8 -10 l8 10 m8 -10 l8 10 m8 -8 l8 8'}
+ };
+ const f=shapes[type]||shapes.bass;
+ return `<svg viewBox="50 -50 100 200" role="img" aria-label="${type} illustration" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-90 100 50)"><path d="${f.tail}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2"/><path d="${f.body}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2"/><path d="${f.fin}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2" stroke-linejoin="round"/><path d="${f.marks}" fill="none" stroke="#43584b" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="150" cy="43" r="3.5" fill="#101719"/></g></svg>`;
+}
+
+function cropVertical(img){
+  const nw=img.naturalWidth, nh=img.naturalHeight, f=Math.max(nw,nh)/220;
+  const aw=Math.max(8,Math.round(nw/f)), ah=Math.max(8,Math.round(nh/f));
+  const c=document.createElement('canvas'); c.width=aw; c.height=ah;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(img,0,0,aw,ah);
+  const d=x.getImageData(0,0,aw,ah).data, N=aw*ah;
+  const bs=[[],[],[]], bpx=[]; const push=(px,py)=>{const i=(py*aw+px)*4;bs[0].push(d[i]);bs[1].push(d[i+1]);bs[2].push(d[i+2]);bpx.push(i)};
+  for(let px=0;px<aw;px++){push(px,0);push(px,ah-1)} for(let py=0;py<ah;py++){push(0,py);push(aw-1,py)}
+  const med=a=>{const b=a.slice().sort((p,q)=>p-q);return b[b.length>>1]}, bg=bs.map(med);
+  let uni=0; for(const i of bpx){const dr=d[i]-bg[0],dg=d[i+1]-bg[1],db=d[i+2]-bg[2];if(dr*dr+dg*dg+db*db<1600)uni++}
+  uni/=bpx.length; if(uni<0.6)return null;
+  const mask=new Uint8Array(N);
+  for(let i=0;i<N;i++){const dr=d[i*4]-bg[0],dg=d[i*4+1]-bg[1],db=d[i*4+2]-bg[2];mask[i]=(dr*dr+dg*dg+db*db>2500)?1:0}
+  const lab=new Int32Array(N), stack=[]; let best=0,bestId=0,id=0;
+  for(let s0=0;s0<N;s0++){
+    if(!mask[s0]||lab[s0])continue; id++; let cnt=0; stack.push(s0); lab[s0]=id;
+    while(stack.length){
+      const p=stack.pop(); cnt++; const px=p%aw, py=(p/aw)|0;
+      if(px>0&&mask[p-1]&&!lab[p-1]){lab[p-1]=id;stack.push(p-1)}
+      if(px<aw-1&&mask[p+1]&&!lab[p+1]){lab[p+1]=id;stack.push(p+1)}
+      if(py>0&&mask[p-aw]&&!lab[p-aw]){lab[p-aw]=id;stack.push(p-aw)}
+      if(py<ah-1&&mask[p+aw]&&!lab[p+aw]){lab[p+aw]=id;stack.push(p+aw)}
+    }
+    if(cnt>best){best=cnt;bestId=id}
+  }
+  if(best<N*0.05||best>N*0.7)return null;
+  let n=0,cx=0,cy=0; for(let i=0;i<N;i++)if(lab[i]===bestId){cx+=i%aw;cy+=(i/aw)|0;n++}
+  cx/=n;cy/=n; let sxx=0,syy=0,sxy=0;
+  for(let i=0;i<N;i++)if(lab[i]===bestId){const dx=(i%aw)-cx,dy=((i/aw)|0)-cy;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
+  sxx/=n;syy/=n;sxy/=n;
+  const tr=(sxx+syy)/2, df=Math.sqrt(((sxx-syy)/2)**2+sxy*sxy), elong=Math.sqrt((tr+df)/Math.max(1e-6,tr-df));
+  if(elong<1.8)return null;
+  const al=0.5*Math.atan2(2*sxy,sxx-syy); let ux=Math.cos(al),uy=Math.sin(al);
+  let tmin=1e9,tmax=-1e9,tsum=0;
+  for(let i=0;i<N;i++)if(lab[i]===bestId){const t=((i%aw)-cx)*ux+(((i/aw)|0)-cy)*uy;tmin=Math.min(tmin,t);tmax=Math.max(tmax,t);tsum+=t}
+  const range=tmax-tmin, B=40, prof=new Float32Array(B);
+  for(let i=0;i<N;i++)if(lab[i]===bestId){const t=((i%aw)-cx)*ux+(((i/aw)|0)-cy)*uy;prof[Math.min(B-1,((t-tmin)/range*B)|0)]++}
+  let am=6,av=-1; for(let k=6;k<B-6;k++){const v=prof[k-1]+prof[k]+prof[k+1];if(v>av){av=v;am=k}}
+  let posW=0,negW=0; for(let k=Math.floor(B*.7);k<Math.floor(B*.88);k++)posW+=prof[k]; for(let k=Math.floor(B*.12);k<Math.floor(B*.3);k++)negW+=prof[k];
+  const cue=(posW-negW)/Math.max(1,posW+negW);
+  const vote=((tsum/n)-(tmin+tmax)/2)/range*3+((am+.5)/B-.5)+cue*1.5;
+  if(vote<0){ux=-ux;uy=-uy}
+  const phi=-Math.PI/2-Math.atan2(uy,ux), cp=Math.cos(phi), sp=Math.sin(phi);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(let i=0;i<N;i++)if(lab[i]===bestId){const dx=(i%aw)-cx,dy=((i/aw)|0)-cy,rx=cp*dx-sp*dy,ry=sp*dx+cp*dy;x0=Math.min(x0,rx);x1=Math.max(x1,rx);y0=Math.min(y0,ry);y1=Math.max(y1,ry)}
+  const solid=n/Math.max(1,(x1-x0)*(y1-y0)); if(solid<0.25)return null;
+  const pad=0.03*Math.max(x1-x0,y1-y0)+2; x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  const W=x1-x0,H=y1-y0; if(W/H>0.85)return null;
+  const sc=Math.min(560/H,f);
+  const out=document.createElement('canvas'); out.width=Math.max(20,Math.round(W*sc)); out.height=Math.max(20,Math.round(H*sc));
+  const o=out.getContext('2d'); o.fillStyle=`rgb(${bg[0]},${bg[1]},${bg[2]})`; o.fillRect(0,0,out.width,out.height);
+  o.scale(sc,sc); o.translate(-x0,-y0); o.rotate(phi); o.translate(-cx,-cy); o.scale(1/f,1/f); o.drawImage(img,0,0);
+  return {url:out.toDataURL('image/jpeg',0.9),ratio:W/H,score:Math.min(elong,4)+4*uni+2*solid};
+}
+const FLIP_OVERRIDE={};
+function loadFishImage(src){
+  return new Promise(resolve=>{
+    const img=new Image(); img.crossOrigin='anonymous'; img.referrerPolicy='no-referrer';
+    img.onload=()=>{try{resolve(cropVertical(img))}catch(e){resolve(null)}};
+    img.onerror=()=>resolve(null); img.src=src;
+  });
+}
+const BAD_TITLE=/map|range|distribution|status|logo|icon|diagram|stamp|coin|egg|larva|skull|drawing|illustration|painting|cooked|dish|angler|fisherman|holding|record|hand|boat|net|lure/i;
+async function candidateUrls(sp,key){
+  const urls=[];
+  const lead=await wikiImage(sp.wiki); if(lead)urls.push(lead);
+  try{
+    const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/media-list/'+encodeURIComponent(sp.wiki.replace(/ /g,'_')));
+    if(r.ok){const j=await r.json();
+      for(const it of (j.items||[])){
+        if(it.type!=='image'||!/\.jpe?g$/i.test(it.title||'')||BAD_TITLE.test(it.title))continue;
+        const ss=it.srcset||[]; if(!ss.length)continue; let u=ss[ss.length-1].src; if(u.startsWith('//'))u='https:'+u; urls.push(u);
+      }}
+  }catch(e){}
+  if(PHOTO_OVERRIDE[key])urls.push(`https://commons.wikimedia.org/wiki/Special:FilePath/${PHOTO_OVERRIDE[key]}?width=960`);
+  return [...new Set(urls)].slice(0,9);
+}
+async function hydrateOne(el){
+  const key=el.dataset.key, sp=SPECIES[key];
+  let bestR=null;
+  for(const u of await candidateUrls(sp,key)){
+    const r=await loadFishImage(u); if(!r)continue;
+    if(!bestR||r.score>bestR.score)bestR=r;
+    if(r.score>=7)break;
+  }
+  if(bestR&&bestR.score>=5.5){
+    let w=Math.min(148,260*bestR.ratio),h=w/bestR.ratio; if(h>280){h=280;w=h*bestR.ratio}
+    el.style.width=w+'px'; el.style.height=h+'px';
+    const img=new Image(); img.alt=`Photo of a ${sp.name}`; img.src=bestR.url; if(FLIP_OVERRIDE[key])img.style.transform='rotate(180deg)'; el.innerHTML=''; el.appendChild(img);
+  }else el.innerHTML=fishArt(sp.art);
+}
+function hydratePhotos(){document.querySelectorAll('.fish-art[data-key]').forEach(hydrateOne)}
+
+/* ================= RECORDS ================= */
+const NY_RECORDS={
+  largemouth:{w:'12 lb 6 oz',water:'Cayuga Lake, Cayuga Co.',date:'7/11/2024'},
+  smallmouth:{w:'9 lb 0 oz',water:'St. Lawrence River, St. Lawrence Co.',date:'9/22/2024'},
+  bluegill:{w:'2 lb 8 oz',water:'Kohlbach Pond, Broome Co.',date:'8/3/1992'},
+  bowfin:{w:'13 lb 8 oz',water:'Yanty Creek, Monroe Co.',date:'6/13/2021'},
+  channelCat:{w:'37 lb 9 oz',water:'Black River Bay, Jefferson Co.',date:'5/3/2025'},
+  crappie:{w:'4 lb 1 oz',water:'Lake Flavia, Cattaraugus Co.',date:'5/6/2018'},
+  yellowPerch:{w:'3 lb 8 oz',water:'Lake Erie, Erie Co.',date:'4/28/1982'},
+  pike:{w:'46 lb 2 oz',water:'Great Sacandaga Lake, Fulton Co.',date:'9/15/1940'},
+  brownTrout:{w:'33 lb 2 oz',water:'Lake Ontario, Oswego Co.',date:'6/10/1997'},
+  lakeTrout:{w:'41 lb 8 oz',water:'Lake Erie, Chautauqua Co.',date:'8/9/2003'},
+  steelhead:{w:'31 lb 3 oz',water:'Lake Ontario, Niagara Co.',date:'8/14/2004',note:'listed under rainbow trout'},
+  walleye:{w:'18 lb 2 oz',water:'St. Lawrence River, St. Lawrence Co.',date:'5/5/2018'}
+};
+const WORLD={
+  smallmouth:[{w:'11 lb 15 oz',water:'Dale Hollow Lake',place:'Kentucky/Tennessee, USA',year:1955,country:'US',states:['Kentucky','Tennessee']}],
+  largemouth:[{w:'22 lb 4 oz',water:'Montgomery Lake',place:'Georgia, USA',year:1932,country:'US',states:['Georgia']},{w:'22 lb 4 oz (tied)',water:'Lake Biwa',place:'Japan',year:2009,country:'Japan'}],
+  walleye:[{w:'25 lb 0 oz',water:'Old Hickory Lake',place:'Tennessee, USA',year:1960,country:'US',states:['Tennessee']}],
+  yellowPerch:[{w:'4 lb 3 oz',water:'Bordentown',place:'New Jersey, USA',year:1865,country:'US',states:['New Jersey']}],
+  lakeTrout:[{w:'72 lb 0 oz',water:'Great Bear Lake',place:'Northwest Territories, Canada',year:1995,country:'Canada'}],
+  pike:[{w:'55 lb 1 oz',water:'Lake of Greffern',place:'Germany',year:1986,country:'Germany'}],
+  channelCat:[{w:'58 lb 0 oz',water:'Santee-Cooper Reservoir',place:'South Carolina, USA',year:1964,country:'US',states:['South Carolina']}],
+  steelhead:[{w:'48 lb 0 oz',water:'Lake Diefenbaker',place:'Saskatchewan, Canada',year:2009,country:'Canada',note:'world record rainbow trout'}],
+  bluegill:[{w:'4 lb 12 oz',water:'Ketona Lake',place:'Alabama, USA',year:1950,country:'US',states:['Alabama']}],
+  crappie:[{w:'4 lb 8 oz',water:'Kerr Lake',place:'Virginia, USA',year:1960,country:'US',states:['Virginia']}],
+  bowfin:[{w:'21 lb 8 oz',water:'Florence',place:'South Carolina, USA',year:1980,country:'US',states:['South Carolina']}]
+};
+const isUS=c=>/united states/i.test(c||'');
+function worldRelevant(r,geo){
+  if(r.country==='US')return isUS(geo.country)&&r.states.includes(geo.state);
+  return (geo.country||'').toLowerCase().includes(r.country.toLowerCase());
+}
+function recordLine(label,weight,where,when,mapq,note){
+  return `<div class="record"><div><b>${esc(label)}:</b> ${esc(weight)} · ${esc(where)}${when?' · '+esc(when):''}${note?' ('+esc(note)+')':''}</div><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapq)}">Map ↗<span class="sr-only"> (opens in a new tab)</span></a></div>`;
+}
+function recordHtml(key,geo){
+  if(!geo||!geo.country)return '';
+  let out='';
+  if(isUS(geo.country)&&geo.state==='New York'&&NY_RECORDS[key]){const r=NY_RECORDS[key];out+=recordLine('NY State Record',r.w,r.water,r.date,r.water+', New York',r.note);}
+  for(const r of (WORLD[key]||[]))if(worldRelevant(r,geo))out+=recordLine('IGFA World Record',r.w,`${r.water}, ${r.place}`,r.year,`${r.water}, ${r.place}`,r.note);
+  return out;
+}
+
+/* ================= SCORES ================= */
+function setQuality(lat,lon,wind){
+ let score=52,label='Moderate regional potential',reason='Broad location estimate; nearby water access and habitat have not yet been verified.';
+ if(lat>40.5&&lat<45.8&&lon>-80.5&&lon<-73){score=78;label='Strong freshwater region';reason='Central and Upstate New York offer a dense mix of lakes, reservoirs, rivers and Great Lakes tributary fisheries, with a broad freshwater species mix.';}
+ else if(lat>-5&&lat<10&&lon>-75&&lon<-45){score=94;label='Exceptional tropical freshwater potential';reason='The Amazon basin has extraordinary freshwater habitat and fish diversity; this is a broad ecological comparison, not a catch-rate or access guarantee.';}
+ else if(lat>15&&lat<32&&lon>15&&lon<40){score=8;label='Very limited freshwater potential';reason='The Sahara benchmark represents sparse surface freshwater and limited general freshwater fishing opportunity; local reservoirs and oases can differ.';}
+ else if(lat>25&&lat<50&&lon>-100&&lon<-65){score=70;label='Good freshwater opportunity';reason='This broad North American region has useful freshwater opportunities, but exact nearby waters and public access have not been verified.';}
+ $('qualityScore').textContent=`${score} / 100`;$('qualityLabel').textContent=label;
+ $('qualityReason').textContent=`${reason} Scale anchors: Sahara Desert ≈ 0; Amazon basin ≈ 100. Illustrative regional index.`;
+ $('todayScore').textContent=`${Math.max(10,Math.min(95,Math.round(70-Math.max(0,wind-8)*1.8)))} / 100`;
+}
+
+function renderFish(keys,wind,rainTrend,season,geo){
+ const list=keys.map(k=>({...SPECIES[k],key:k}));
+ if(wind>=15)list[0].note+=' Strong wind can make exposed shoreline unsafe; favor protected water.';
+ if(rainTrend)list[1].note+=' Recent or incoming rain may change water flow and clarity; check conditions before committing.';
+ list[2].note+=' '+SEASON_TIP[season];
+ $('fishList').innerHTML=list.map((f,i)=>`
+  <article class="fish">
+    <div class="fish-art" data-key="${f.key}" role="img" aria-label="${esc(f.name)}">${fishArt(f.art)}</div>
+    <div class="fish-copy">
+      <div class="fish-title-row">
+        <h4><span class="fish-rank">0${i+1}</span>${esc(f.name)}</h4>
+        <span class="tag">${esc(f.tag)}</span>
+      </div>
+      <dl>
+        <dt>Where</dt><dd>${esc(f.where)}</dd>
+        <dt>Best Lures</dt><dd>${esc(f.lure)}</dd>
+        <dt>Best Time</dt><dd>${esc(f.time)}</dd>
+      </dl>
+      <p class="fish-note">${esc(f.note)}</p>
+      ${recordHtml(f.key,geo)}
+      <span class="credit">Reference imagery: Wikipedia / Wikimedia Commons</span>
+    </div>
+  </article>`).join('');
+ hydratePhotos();
+}
+
+/* ================= WEATHER ================= */
+async function getNwsTemperature(lat,lon){
+ const headers={Accept:'application/geo+json'};
+ const point=await fetch(`https://api.weather.gov/points/${lat},${lon}`,{headers});if(!point.ok)throw new Error('NWS point lookup failed');
+ const meta=await point.json();const sr=await fetch(meta.properties.observationStations,{headers});if(!sr.ok)throw new Error('NWS station lookup failed');
+ const stations=await sr.json();let valid=[];
+ for(const station of (stations.features||[]).slice(0,5))try{
+  const id=station.properties.stationIdentifier;const r=await fetch(`https://api.weather.gov/stations/${id}/observations/latest`,{headers});if(!r.ok)continue;
+  const o=(await r.json()).properties,c=o.temperature?.value,age=(Date.now()-Date.parse(o.timestamp))/60000;
+  if(Number.isFinite(c)&&Number.isFinite(age)&&age>=-10&&age<=90)valid.push({name:`NOAA/NWS ${id}`,temp:c*9/5+32,age});
+ }catch(e){}
+ if(!valid.length)throw new Error('No NWS observation within 90 minutes');valid.sort((a,b)=>a.age-b.age);return valid[0];
+}
+async function getMetNorwayTemperature(lat,lon){
+ const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('MET Norway request failed');
+ const d=await r.json(),item=d.properties?.timeseries?.[0],c=item?.data?.instant?.details?.air_temperature;
+ if(!Number.isFinite(c))throw new Error('MET Norway temperature unavailable');return {name:'MET Norway',temp:c*9/5+32,validTime:item.time};
+}
+async function getTemperatureConsensus(lat,lon,openMeteoTemp){
+ const results=await Promise.allSettled([getNwsTemperature(lat,lon),getMetNorwayTemperature(lat,lon)]);
+ const readings=[{name:'Open-Meteo',temp:openMeteoTemp}];for(const r of results)if(r.status==='fulfilled')readings.push(r.value);
+ const average=readings.reduce((a,r)=>a+r.temp,0)/readings.length,spread=Math.max(...readings.map(r=>r.temp))-Math.min(...readings.map(r=>r.temp));
+ $('nowTemp').textContent=fmt(average);
+ return {average,readings,spread};
+}
+async function reverseGeo(lat,lon){
+ try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);const j=await r.json();
+  return {text:[j.city||j.locality,j.principalSubdivision,j.countryName].filter(Boolean).join(', '),state:j.principalSubdivision||'',country:j.countryName||''};}
+ catch(e){return {text:'',state:'',country:''};}
+}
+
+/* ================= BOAT LAUNCHES ================= */
+function miles(lat1,lon1,lat2,lon2){const R=3958.8,t=x=>x*Math.PI/180,dLa=t(lat2-lat1),dLo=t(lon2-lon1);const a=Math.sin(dLa/2)**2+Math.cos(t(lat1))*Math.cos(t(lat2))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
+async function overpass(q){
+ for(const url of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+  try{const r=await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q)});if(r.ok)return await r.json();}catch(e){}
+ }
+ throw new Error('Overpass unavailable');
+}
+async function loadLaunches(lat,lon,place){
+ const box=$('launches');box.innerHTML='<p class="card-note">Querying OpenStreetMap slipway registry…</p>';
+ try{
+  let items=[];
+  for(const radius of [25000,60000]){
+   const q=`[out:json][timeout:25];(nwr["leisure"="slipway"](around:${radius},${lat},${lon});nwr["amenity"="boat_ramp"](around:${radius},${lat},${lon}););out center tags 80;`;
+   const data=await overpass(q);
+   items=(data.elements||[]).map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;return {name:e.tags?.name,tags:e.tags||{},lat:la,lon:lo,d:miles(lat,lon,la,lo)};})
+    .filter(x=>x.lat!=null&&!['private','customers','no','permit'].includes((x.tags.access||'').toLowerCase()));
+   if(items.filter(x=>x.name).length>=3)break;
+  }
+  const named=items.filter(x=>x.name).sort((a,b)=>a.d-b.d), unnamed=items.filter(x=>!x.name&&['yes','public','permissive'].includes((x.tags.access||'').toLowerCase())).sort((a,b)=>a.d-b.d);
+  const shown=[...named,...unnamed].slice(0,5);
+  if(!shown.length)throw new Error('none');
+  box.innerHTML=`<div class="launch-list">${shown.map(x=>{
+   const bits=[x.tags.surface?`${x.tags.surface} surface`:'',x.tags.fee==='yes'?'fee':(x.tags.fee==='no'?'no fee':''),x.tags.access?`access: ${x.tags.access}`:''].filter(Boolean).join(' · ');
+   return `<div class="launch"><div><b>${esc(x.name||'Public Boat Ramp (Unnamed)')}</b><span class="meta">${x.d.toFixed(1)} mi away${bits?' · '+esc(bits):''}</span></div><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}">Directions ↗<span class="sr-only"> to ${esc(x.name||'boat ramp')}</span></a></div>`;
+  }).join('')}</div>`;
+ }catch(e){
+  box.innerHTML=`<p class="card-note">No mapped public boat ramps returned within 37 miles.</p><div class="btn-row"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent('public boat launch near '+(place||lat+','+lon))}">Search Boat Launches on Google Maps ↗</a></div>`;
+ }
+}
+
+/* ================= MAIN LOAD ================= */
+async function load(lat,lon,label,geo){
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=4&past_days=2&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl,temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset`;
+ const r=await fetch(url); if(!r.ok)throw new Error('Weather service unavailable'); const d=await r.json();
+ const c=d.current, days=d.daily, h=d.hourly;
+ const consensus=await getTemperatureConsensus(lat,lon,c.temperature_2m);
+ setQuality(lat,lon,c.wind_speed_10m);
+ $('wind').textContent=`${Math.round(c.wind_speed_10m)} mph ${compass(c.wind_direction_10m)}`;
+ $('todayRange').textContent=`${fmt(days.temperature_2m_max[2])} / ${fmt(days.temperature_2m_min[2])}`;
+ $('rain').textContent=`${days.precipitation_probability_max[2] ?? '—'}%`;
+ $('updated').textContent=`Updated ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+
+ const biome=biomeFor(lat,lon), season=seasonFor(lat);
+ const inHg=isUS(geo&&geo.country)||(!(geo&&geo.country)&&lon<-60&&lat>15&&lat<72);
+ const nearLake=lat>42.3&&lat<44.5&&lon>-78.5&&lon<-76.45;
+ $('biomeChip').textContent=`${BACKDROPS[biome].label}`;
+ $('season').textContent=SEASON_LABEL[season];
+ $('place').textContent=`${label?label+' · ':''}${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E${nearLake?' · Great Lakes / NY Region':''}`;
+ $('weatherSummary').textContent=`Currently ${weatherText(c.weather_code)}. Air temperature is ${fmt(consensus.average)} with ${Math.round(c.wind_speed_10m)} mph ${compass(c.wind_direction_10m)} wind. Forecast high reaches ${fmt(days.temperature_2m_max[2])} with a ${days.precipitation_probability_max[2] ?? 'low'}% peak precipitation chance. Note: air temperature does not directly reflect surface water temperature.`;
+
+ const rainRecent=h.precipitation.slice(0,48).reduce((a,b)=>a+(b||0),0);
+ const rainNext=h.precipitation.slice(48,96).reduce((a,b)=>a+(b||0),0);
+ const windNext=Math.max(...h.wind_speed_10m.slice(48,96));
+ $('trend').innerHTML=`<div class="grid days">${days.time.slice(0,Math.min(days.time.length,5)).map((day,i)=>{
+    const hp=h.pressure_msl.slice(i*24,i*24+24).filter(Number.isFinite), hc=h.cloud_cover.slice(i*24,i*24+24).filter(Number.isFinite), hr=h.precipitation.slice(i*24,i*24+24).filter(Number.isFinite);
+    const cloud=hc.length?hc.reduce((a,b)=>a+b,0)/hc.length:0, mm=hr.reduce((a,b)=>a+b,0);
+    let baro='<span class="baro">Barometer unavailable</span>';
+    if(hp.length>3){ const avg=hp.reduce((a,b)=>a+b,0)/hp.length, delta=hp[hp.length-1]-hp[0], dir=delta>1?'rising':delta<-1?'falling':'steady';
+      const val=inHg?`${(avg*0.029530).toFixed(2)} inHg`:`${Math.round(avg)} hPa`;
+      const arrow=dir==='rising'?'<path d="M2 11 L8 3 L14 11"/>':dir==='falling'?'<path d="M2 5 L8 13 L14 5"/>':'<path d="M2 8 H14 M10 4 L14 8 L10 12"/>';
+      baro=`<span class="baro ${dir}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${arrow}</svg>${dir.toUpperCase()} · ${val}</span>`; }
+    const tag = i === 2 ? 'Today' : dateLabel(day);
+    return `<div class="metric day">
+      <div class="day-top">
+        <div>
+          <div class="day-date">${tag}</div>
+          <div class="day-temp">${fmt(days.temperature_2m_max[i])} / ${fmt(days.temperature_2m_min[i])}</div>
+        </div>
+        <div class="wx" title="Cloud cover ${Math.round(cloud)}%, precipitation ${mm.toFixed(1)} mm">${wxIcon(cloud,mm,days.weather_code[i])}</div>
+      </div>
+      <div class="day-desc">${weatherText(days.weather_code[i])} · ${days.precipitation_probability_max[i] ?? '—'}% rain</div>
+      ${baro}
+    </div>`;}).join('')}</div><p class="card-note">Past 48h precipitation: ${rainRecent.toFixed(1)} mm. Next 48h forecast: ${rainNext.toFixed(1)} mm with peak winds up to ${Math.round(windNext)} mph. ${rainRecent>5?'Recent rainfall may have elevated tributary flows and reduced water clarity.':'Minimal recent rainfall indicates stable or lower tributary flows.'} ${rainNext>5?'Incoming rain may shift water clarity and barometric feeding windows.':'No significant rainfall system forecast over the next 48 hours.'}</p>`;
+
+ if(nearLake&&!(geo&&geo.state))geo={text:'',state:'New York',country:'United States'};
+ renderFish(speciesSet(biome,lat,lon,nearLake),c.wind_speed_10m,rainRecent>5||rainNext>5,season,geo);
+
+ const rise=days.sunrise?.[2],set=days.sunset?.[2];
+ const win={summer:['Dawn – Mid-Morning','Last 90 Mins Before Dark'],tropical:['Dawn – Mid-Morning','Last 90 Mins Before Dark'],winter:['Late Morning – Mid-Afternoon','Dawn or Final Hour of Light'],spring:['Dawn & Final 2 Hrs of Light','Midday Warm-up'],fall:['Dawn & Final 2 Hrs of Light','Midday Warm-up']}[season];
+ $('bestWindow').textContent=win[0];$('backupWindow').textContent=win[1];
+ $('timingReason').textContent=`${rise&&set?`Sunrise ${timeLabel(rise)} · Sunset ${timeLabel(set)}. `:''}${SEASON_TIP[season]}`;
+
+ const where={
+  arctic:['Start at river mouths, inlet and outlet currents, and rocky points where cold water mixes.','Fish deeper basins for lake trout; work clear, moving water for char and grayling.','Weather can change fast and water is dangerously cold; wear a PFD and tell someone your plan.'],
+  tropical:['Start along mangrove edges, reef edges, inlets, bridges and channels on moving tides.','Shade, structure and current breaks hold baitfish; watch for birds working the surface.','Heat and storms build quickly; carry water and watch the sky.'],
+  swamp:['Work shaded banks, cypress knees, laydowns and weed edges; fish the outside edge of cover first.','Use weedless baits in vegetation and slow down around standing timber.','Watch for alligators, snakes and shallow stumps; stay on marked channels when boating.'],
+  temperate:['Prioritize protected shoreline, bays and tributary mouths when the open water is rough.','Look for points, drop-offs, weed edges and docks; adjust depth to the season and water temperature.','Use the local reports below to confirm species and access for your exact waterbody.']
+ }[biome];
+ $('locations').innerHTML= nearLake
+  ? `<ul><li><b>Lake Ontario shoreline &amp; piers:</b> Cast spoons along accessible edges; avoid exposed breakwalls when swells or wind build.</li><li><b>Fair Haven Bay &amp; protected channels:</b> Locate perch schools over deeper flats and channel breaks using live minnows or small jigs.</li><li><b>Tributary mouths &amp; feeder streams:</b> Monitor flow and turbidity; work deeper pools and current seams for staging trout.</li></ul>`
+  : `<ul>${where.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+
+ const refs=[
+   ['https://www.takemefishing.org/','Take Me Fishing','State licensing, regulations, and public access finders across the U.S.'],
+   ['https://open-meteo.com/en/docs','Open-Meteo Telemetry','High-resolution hourly, daily, and historical barometric data.'],
+   ['https://www.weather.gov/documentation/services-web-api','NOAA / NWS Observations','Real-time surface weather station telemetry.'],
+   ['https://api.met.no/weatherapi/locationforecast/2.0/documentation','MET Norway Forecast','Independent global numerical weather prediction model.']
+ ];
+ if(nearLake)refs.unshift(
+   ['https://www.dec.ny.gov/things-to-do/freshwater-fishing','NYS DEC Freshwater Fishing','Official New York regulations, stocking reports, and access maps.'],
+   ['https://www.waynecountytourism.com/2026/11/17/fishing-update/','Wayne County Fishing Report','Regional Lake Ontario pier, tributary, and bay observations.'],
+   ['https://lakeamericafishingreport.com/','Lake Ontario Buoy Conditions','Live offshore water temperatures, wind vectors, and wave heights.']
+ );
+ $('sources').innerHTML=refs.map(([u,t,dsc])=>`<li><a class="ref-link" href="${u}" target="_blank" rel="noopener"><span>${esc(t)}</span><span>↗</span></a><span class="ref-desc">${esc(dsc)}</span></li>`).join('');
+
+ return {biome,place:label};
+}
+
+/* ================= FLOW ================= */
+let busy=false;
+function setHeroStatus(t){$('heroStatus').textContent=t}
+function showDeep(){$('deep').hidden=false;}
+
+async function generate(lat,lon,label){
+ if(busy)return; busy=true; $('goBtn').classList.add('busy'); $('goBtn').setAttribute('aria-busy','true');
+ try{
+  const biome=biomeFor(lat,lon);
+  setHeroStatus(`Synthesizing ${BACKDROPS[biome].label.toLowerCase()} telemetry…`);
+  const bgDone=setBackdrop(biome);
+  showDeep();
+  $('place').textContent='Acquiring coordinates…';
+  const geo=await reverseGeo(lat,lon);
+  if(!label)label=geo.text;
+  await load(lat,lon,label,geo);
+  loadLaunches(lat,lon,label);
+  await bgDone;
+  setHeroStatus('Telemetry ready.');
+  $('deep').scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
+  setTimeout(()=>$('plan').focus({preventScroll:true}),650);
+ }catch(err){
+  failMsg(err.message||'Unable to retrieve weather telemetry for this location.');
+ }finally{ busy=false; $('goBtn').classList.remove('busy'); $('goBtn').removeAttribute('aria-busy'); }
+}
+
+function failMsg(m){setHeroStatus(m);$('place').textContent='Location unavailable';$('weatherSummary').textContent=m;}
+
+function useCurrent(){
+ if(!navigator.geolocation){failMsg('Geolocation is unsupported in this browser. Enter a location manually.');return;}
+ setHeroStatus('Acquiring GPS lock…');
+ navigator.geolocation.getCurrentPosition(
+  pos=>generate(pos.coords.latitude,pos.coords.longitude,null),
+  ()=>failMsg('Location permission denied. Allow GPS access or search manually.'),
+  {enableHighAccuracy:true,timeout:12000,maximumAge:300000}
+ );
+}
+
+/* Sonar Button Interactions */
+const orb=$('goBtn'), glow=$('glow'); let glowTimer=null;
+const hold=on=>orb.classList.toggle('held',on);
+orb.addEventListener('pointerdown',()=>hold(true));
+['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>orb.addEventListener(ev,()=>hold(false)));
+orb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')hold(true)});
+orb.addEventListener('keyup',()=>hold(false));
+orb.addEventListener('click',()=>{
+ glow.classList.add('boost'); clearTimeout(glowTimer);
+ glowTimer=setTimeout(()=>glow.classList.remove('boost'),2000);
+ useCurrent();
+});
+
+/* Alternate Location Modal */
+const dlg=$('locDialog');
+function openDlg(){ $('results').innerHTML=''; $('locMsg').textContent=''; dlg.showModal(); setTimeout(()=>$('locInput').focus(),30); }
+$('altBtn').addEventListener('click',openDlg);
+$('altHero').addEventListener('click',openDlg);
+$('navSearchBtn').addEventListener('click',openDlg);
+$('locClose').addEventListener('click',()=>dlg.close());
+$('useMine').addEventListener('click',()=>{window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});useCurrent();});
+$('toTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}));
+
+async function geocode(q){
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=${encodeURIComponent(q)}`,{headers:{Accept:'application/json'}});
+  if(r.ok){const j=await r.json(); if(j.length)return j.map(x=>({label:x.display_name.split(',').slice(0,3).join(',').trim(),full:x.display_name,lat:+x.lat,lon:+x.lon}));}
+ }catch(e){}
+ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);
+ const j=await r.json(); return (j.results||[]).map(x=>({label:[x.name,x.admin1,x.country].filter(Boolean).join(', '),full:'',lat:x.latitude,lon:x.longitude}));
+}
+
+$('locForm').addEventListener('submit',async e=>{
+ e.preventDefault(); const q=$('locInput').value.trim(); if(!q)return;
+ $('locMsg').textContent='Searching geographic index…'; $('results').innerHTML='';
+ try{
+  const res=await geocode(q);
+  if(!res.length){$('locMsg').textContent='No matching waterbodies or towns found. Try adding state or country.';return;}
+  $('locMsg').textContent='Select target destination:';
+  $('results').innerHTML=res.map((x,i)=>`<button type="button" class="btn btn-ghost" data-i="${i}">${esc(x.label)}</button>`).join('');
+  $('results').onclick=ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;const x=res[+b.dataset.i];dlg.close();window.scrollTo({top:0});setHeroStatus(`Synthesizing telemetry for ${x.label}…`);generate(x.lat,x.lon,x.label);};
+ }catch(err){$('locMsg').textContent='Geocoding lookup failed. Check your connection and retry.';}
+});
+
+/* Init */
+setBackdrop('default');
+</script>
+</body>
+</html>
+
+```
