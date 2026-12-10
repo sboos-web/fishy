@@ -34,11 +34,16 @@ a{color:var(--accent)}
 .small{font-size:.95rem}
 
 /* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;padding:var(--s3) 1.25rem;border-radius:var(--r-md);border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:800 1.1rem/1.1 var(--head);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:var(--sh-1);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
-.btn:hover{background:#ffb783;box-shadow:var(--sh-2);transform:translateY(-1px)}
-.btn:active{transform:translateY(0) scale(.98);box-shadow:var(--sh-1)}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;padding:var(--s3) 1.25rem;border-radius:var(--r-md);border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:800 1.1rem/1.1 var(--head);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:var(--sh-1);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.btn::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 25%,rgba(255,255,255,.95),rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 75%);opacity:0;transition:opacity .4s ease-out;pointer-events:none}
+.btn:hover{background:#ffb783;box-shadow:var(--sh-2);transform:scale(1.04)}
+.btn:active{transform:scale(1.01);box-shadow:var(--sh-1)}
+.btn:active::after{opacity:1;transition:opacity .05s}
+.btn-sm{min-height:44px;padding:var(--s2) var(--s4);font-size:1rem}
+[hidden]{display:none!important}
+.photo-credit{position:absolute;left:var(--s4);bottom:var(--s4);max-width:min(70vw,420px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;z-index:3;font-weight:700;letter-spacing:.04em}
 .btn-ghost{background:rgba(255,255,255,.08);color:var(--ink)}
-.btn-ghost:hover{background:rgba(255,154,90,.26)}
+.btn-ghost:hover{background:rgba(255,154,90,.30)}
 .btn-row{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
 
 /* ---------- Fixed backdrop ---------- */
@@ -76,6 +81,7 @@ a{color:var(--accent)}
 .ef{position:absolute;opacity:.8;animation:bob 7s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translate(0,0)}to{transform:translate(var(--dx,12px),var(--dy,-14px))}}
 .content{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:var(--s6) clamp(1rem,4vw,2rem) 0;display:flex;flex-direction:column;gap:var(--s5);counter-reset:sec}
+#plan:focus,#plan:focus-visible{outline:none;box-shadow:none}
 .top-actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s3)}
 .page-head h2{font-size:clamp(2.4rem,6vw,3.8rem);font-style:italic}
 .page-head p{margin:var(--s2) 0 0}
@@ -91,8 +97,36 @@ a{color:var(--accent)}
 .metric{padding:var(--s3) var(--s4);background:var(--tile);border:1px solid var(--tile-line);border-radius:var(--r-md);min-width:0}
 .metric b{display:block;font:800 1.9rem/1.1 var(--head);text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
 .metric span{font-size:.95rem;color:var(--muted)}
-.metric.day{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
-.day-main{min-width:0;flex:1 1 auto}
+.metric.day{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3) var(--s3)}
+.day-main{min-width:0}
+.day-side{display:flex;align-items:center;gap:var(--s3)}
+.day-actions{grid-column:1/-1;display:flex}
+.fp-line{margin-top:var(--s1)}
+.fp-line b{display:inline;font:800 1.15rem/1 var(--head);color:var(--foam);letter-spacing:.02em}
+.meter{position:relative;flex:0 0 18px;width:18px;height:80px;border:1px solid #000;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(247,241,227,.45);background:linear-gradient(to top,#d7263d 0%,#f4a300 50%,#2fbf5b 100%)}
+.meter i{position:absolute;left:0;right:0;top:0;background:#0a2234;border-bottom:1px solid #000}
+.hmeter{position:relative;width:72px;height:14px;border:1px solid #000;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(247,241,227,.45);background:linear-gradient(to right,#d7263d 0%,#f4a300 50%,#2fbf5b 100%);flex:0 0 72px}
+.hmeter i{position:absolute;right:0;top:0;bottom:0;background:#0a2234;border-left:1px solid #000}
+.wx-group{margin:0 0 var(--s5)}
+.wx-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
+.wx-label{font-size:1.4rem;color:var(--foam);letter-spacing:.06em}
+.wx-ctrl{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.today-label{display:inline-block;color:var(--accent-ink);background:var(--accent);padding:var(--s1) var(--s4);border-radius:999px}
+.metric.day.today{background:rgba(255,154,90,.20);border:3px solid var(--accent);box-shadow:0 0 0 4px rgba(255,154,90,.25),var(--sh-2)}
+.badge-today{display:inline-block;font:800 .95rem/1 var(--head);font-style:normal;text-transform:uppercase;letter-spacing:.12em;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:var(--s1) var(--s3);margin-bottom:var(--s2)}
+#trend>p{margin:var(--s2) 0 0}
+/* hourly dialog */
+#hrDialog{width:min(680px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);display:none;flex-direction:column}
+#hrDialog[open]{display:flex}
+.hr-scroll{overflow:auto;max-height:min(60vh,560px);border:1px solid var(--tile-line);border-radius:var(--r-md);background:var(--tile-2);margin-top:var(--s3)}
+.hr-table{width:100%;border-collapse:collapse;font-size:1rem}
+.hr-table th,.hr-table td{padding:var(--s2) var(--s3);text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.hr-table thead th{position:sticky;top:0;background:#0a2a42;color:var(--foam);font:700 .95rem/1.2 var(--head);letter-spacing:.1em;text-transform:uppercase;z-index:1}
+.hr-table tbody th{font-weight:700;color:#fff}
+.hr-table td svg{display:block}
+.hr-table tr.best{background:rgba(255,154,90,.22);outline:2px solid var(--accent);outline-offset:-2px}
+.rate{display:flex;align-items:center;gap:var(--s3)}
+.rate b{font:800 1.1rem/1 var(--head)}
 .day-main b{font-size:1.7rem;margin-bottom:var(--s1)}
 .day-main span{display:block;line-height:1.35}
 .baro{display:inline-flex!important;align-items:center;gap:var(--s2);margin-top:var(--s1);font-weight:700;overflow-wrap:anywhere}
@@ -170,6 +204,9 @@ input[type=text]::placeholder{color:#a9c6d6}
 /* ---------- Mobile ---------- */
 @media(max-width:620px){
   body{font-size:1.05rem}
+  .hmeter{width:48px;flex-basis:48px}
+  .col-rain{display:none}
+  .hr-table th,.hr-table td{padding:var(--s2)}
   .eyebrow{letter-spacing:.2em}
   .card{padding:var(--s4)}
   .card h3.sec{font-size:1.6rem}
@@ -178,7 +215,9 @@ input[type=text]::placeholder{color:#a9c6d6}
   dl{grid-template-columns:1fr;gap:0}
   dt{margin-top:var(--s2)}
   .btn-row .btn,.top-actions .btn{flex:1 1 100%}
-  .metric.day{gap:var(--s3)}
+  .metric.day{grid-template-columns:1fr}
+  .day-side{order:2}
+  .day-actions{order:3}
   .wx{flex-basis:72px;width:72px;height:72px}
   .wx svg{width:56px;height:56px}
   .sandbed{margin-top:150px}
@@ -190,6 +229,7 @@ input[type=text]::placeholder{color:#a9c6d6}
   .orb svg.away{animation:none;opacity:0}.orb svg.back{animation:none}
   .glow,.glow.boost,.bg{transition:none}
   .btn,.btn:hover,.btn:active{transition:none;transform:none}
+  .btn::after{transition:none}
 }
 </style>
 </head>
@@ -200,6 +240,7 @@ input[type=text]::placeholder{color:#a9c6d6}
 <main id="main">
   <!-- LANDING -->
   <section class="hero" id="top" aria-labelledby="heroTitle">
+  <a class="btn btn-ghost btn-sm photo-credit" id="photoCredit" target="_blank" rel="noopener" hidden>Photo</a>
   <div class="hero-inner">
     <span class="eyebrow">BITE FORECAST</span>
     <h1 id="heroTitle">Your local fishing plan</h1>
@@ -269,7 +310,7 @@ input[type=text]::placeholder{color:#a9c6d6}
       </section>
 
       <section class="card" aria-labelledby="h-trend">
-        <h3 class="sec" id="h-trend">Weather trend: past 2 days + next 2 days</h3>
+        <h3 class="sec" id="h-trend">Weather &amp; fishing outlook</h3>
         <div id="trend"><p>Loading weather history and forecast…</p></div>
       </section>
 
@@ -323,6 +364,19 @@ input[type=text]::placeholder{color:#a9c6d6}
   </div>
 </main>
 
+<!-- HOURLY VIEW -->
+<dialog id="hrDialog" aria-labelledby="hrTitle">
+  <h2 id="hrTitle">Hourly</h2>
+  <p id="hrSub"></p>
+  <div class="hr-scroll" id="hrScroll" tabindex="0" role="region" aria-label="Hourly forecast table">
+    <table class="hr-table">
+      <thead><tr><th scope="col">Time</th><th scope="col"><span class="sr-only">Sky</span></th><th scope="col">Temp</th><th scope="col">Wind</th><th scope="col" class="col-rain">Rain</th><th scope="col">Fishing</th></tr></thead>
+      <tbody id="hrBody"></tbody>
+    </table>
+  </div>
+  <div class="btn-row"><button class="btn" type="button" id="hrClose">Close</button></div>
+</dialog>
+
 <!-- ALTERNATE LOCATION MENU -->
 <dialog id="locDialog" aria-labelledby="dlgTitle">
   <h2 id="dlgTitle">Choose a location</h2>
@@ -350,9 +404,11 @@ const dateLabel = s => new Date(s+'T12:00:00').toLocaleDateString(undefined,{wee
 const timeLabel = s => new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const CLOUD_PATH='M11 26 a8 8 0 0 1 -1 -16 a11 11 0 0 1 21 -3 a9 9 0 0 1 3 19 Z';
 function cloudSvg(x,y,k,fill,stroke){return `<g transform="translate(${x} ${y}) scale(${k})"><path d="${CLOUD_PATH}" fill="${fill}" stroke="${stroke}" stroke-width="${1.6/k}" stroke-linejoin="round"/></g>`}
-function sunSvg(cx,cy,r){let rays='';for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);rays+=`<line x1="${cx+c*(r+3)}" y1="${cy+s*(r+3)}" x2="${cx+c*(r+7)}" y2="${cy+s*(r+7)}"/>`}return `<g stroke="#ffd36e" stroke-width="2" stroke-linecap="round">${rays}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd36e"/>`}
+function sunFull(cx,cy,r){let rays='';for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);rays+=`<line x1="${cx+c*(r+3)}" y1="${cy+s*(r+3)}" x2="${cx+c*(r+7)}" y2="${cy+s*(r+7)}"/>`}return `<g stroke="#ffd36e" stroke-width="2" stroke-linecap="round">${rays}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd36e"/>`}
 // compact weather-report style icon: cloud cover drawn as sun -> partly cloudy -> overcast, precipitation as drops/flakes/bolt
-function wxIcon(cloud,precipMm,code){
+function moonSvg(cx,cy,r){return `<path d="M${cx+3} ${cy-r} A${r} ${r} 0 0 0 ${cx+3} ${cy+r} A${r*1.3} ${r*1.3} 0 0 1 ${cx+3} ${cy-r}Z" fill="#dfe8f0"/>`}
+function wxIcon(cloud,precipMm,code,size=64,night=false){
+  const sunSvg=night?((cx,cy,r)=>moonSvg(cx,cy,r)):sunFull;
   const snow=[71,73,75,77,85,86].includes(code), storm=[95,96,99].includes(code);
   let g='';
   if(cloud<20) g+=sunSvg(32,26,10);
@@ -367,7 +423,7 @@ function wxIcon(cloud,precipMm,code){
     else{ const n=precipMm>8?4:precipMm>2?3:2, xs=n===2?[26,38]:n===3?[22,32,42]:[18,27,36,45], len=precipMm>8?9:precipMm>2?7:5;
       for(const x of xs)g+=`<line x1="${x}" y1="${top-1}" x2="${x-2.5}" y2="${top-1+len}" stroke="#6fc3ff" stroke-width="2.4" stroke-linecap="round"/>`; }
   }
-  return `<svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-hidden="true">${g}</svg>`;
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-hidden="true">${g}</svg>`;
 }
 function compass(deg){return ['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]}
 function weatherText(code){
@@ -404,44 +460,90 @@ const BACKDROPS = {
     queries:['fishing boat bayou Louisiana water','boat swamp cypress trees fishing','fishing boat Everglades water sunrise','johnboat marsh sunrise','fishing boat wetland mist morning'],
     fallback:'linear-gradient(#d9c58a,#5f7f58 55%,#24402f)'}
 };
-const BAD_BG=/map|chart|diagram|painting|drawing|logo|flag|stamp|poster|model|toy|aquarium|museum|cargo|container|tanker|warship|navy|military|ferry|cruise|yacht|sailing|regatta|race|portrait|interior|aerial|drone|satellite|sketch|engraving|lithograph|postcard/i;
+const BAD_BG=/trike|tricycle|motorcycle|bicycle|\bbike\b|scooter|map|chart|diagram|painting|drawing|logo|flag|stamp|poster|model|toy|aquarium|museum|cargo|container|tanker|warship|navy|military|ferry|cruise|yacht|sailing|regatta|race|portrait|interior|aerial|drone|satellite|sketch|engraving|lithograph|postcard/i;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-async function commonsSearch(q,limit=30){
-  const u=`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=${limit}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1920`;
-  const j=await (await fetch(u)).json();
-  return Object.values((j.query&&j.query.pages)||{}).map(p=>({title:p.title||'',ii:p.imageinfo&&p.imageinfo[0],rank:p.index||99}))
-    .filter(x=>x.ii&&x.ii.mime==='image/jpeg'&&x.ii.width>=2000&&x.ii.width/x.ii.height>=1.4&&x.ii.width/x.ii.height<=3.2&&!BAD_BG.test(x.title))
-    .sort((a,b)=>a.rank-b.rank).map(x=>x.ii.thumburl||x.ii.url);
+
+/* ---- Photo audit: every chosen background gets two scores (1-10); it must total 17+ or it is replaced ---- */
+const REL_POS=[[/fishing (boat|vessel|fleet)|fishermen|fisherman|fishing/i,3],[/\b(boats?|harbou?r|fleet|trawler|dinghy|skiff|canoe|pier|dock|wharf|johnboat)\b/i,2],[/\b(sea|ocean|lake|bay|river|coast|shore|marsh|bayou|swamp|wetland|fjord|estuary|lagoon|gulf|strait|water)\b/i,2],[/\b(horizon|sunrise|sunset|dawn|dusk|calm|mist|fog)\b/i,1],[/\b(iceberg|arctic|greenland|tropical|longtail|dhow|outrigger|cypress)\b/i,1]];
+const REL_NEG=/\b(trike|tricycle|motorcycle|motorbike|bicycle|bike|scooter|cars?|trucks?|bus|train|tram|locomotive|airplane|aircraft|helicopter|tractor|road|street|church|castle|cathedral|insects?|flowers?|portrait|interior|statue|painting|drawing|map|diagram|logo|cargo|container|tanker|warship|navy|military|ferry|cruise|yacht|regatta|aerial|drone|satellite|coin|stamp|poster|model|toy|aquarium|museum)\b/i;
+function relevanceScore(text){                       // 1-10: how clearly it is fishing / marine scenery (from title, description, categories)
+  if(REL_NEG.test(text))return 1;
+  let sc=1; for(const [re,w] of REL_POS)if(re.test(text))sc+=w; return Math.min(10,sc);
 }
+function auditPixels(img){                           // measures the photo itself: horizon line, contrast, calm water, exposure
+  const W=64,H=40,c=document.createElement('canvas'); c.width=W;c.height=H; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(img,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data, L=new Float32Array(W*H); let sum=0;
+  for(let i=0;i<W*H;i++){L[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];sum+=L[i]}
+  const mean=sum/(W*H); let v=0; for(let i=0;i<W*H;i++)v+=(L[i]-mean)**2; const sd=Math.sqrt(v/(W*H));
+  const row=new Float32Array(H); for(let y=0;y<H;y++){let r=0;for(let xx=0;xx<W;xx++)r+=L[y*W+xx];row[y]=r/W}
+  let hz=0; for(let y=8;y<=31;y++){const up=(row[y-3]+row[y-2]+row[y-1])/3, dn=(row[y+1]+row[y+2]+row[y+3])/3; hz=Math.max(hz,Math.abs(dn-up))}
+  let gx=0,n=0; for(let y=Math.floor(H*.55);y<H;y++)for(let xx=1;xx<W;xx++){gx+=Math.abs(L[y*W+xx]-L[y*W+xx-1]);n++}
+  gx/=n;
+  const horizon=Math.min(1,hz/30), contrast=sd<18?sd/18*.5:sd<=65?1:.6, water=Math.max(0,Math.min(1,1-(gx-4)/14)), exposure=(mean<35||mean>225)?-2:0;
+  return {horizon,contrast,water,exposure,mean};
+}
+function aestheticScore(m,px){                       // 1-10
+  let sc=3+(m.feat?3:0)+(m.quality?2:0)+(m.width>=2400?1:0);
+  if(px)sc+=px.horizon*2+px.contrast+px.water+px.exposure; else sc+=1;
+  return Math.max(1,Math.min(10,Math.round(sc)));
+}
+const AUDIT_MIN=17; window.bgAudit=[];
+function toCandidate(p){
+  const ii=p.imageinfo&&p.imageinfo[0]; if(!ii||ii.mime!=='image/jpeg'||ii.width<2000)return null;
+  const ratio=ii.width/ii.height; if(ratio<1.4||ratio>3.2)return null;
+  const em=ii.extmetadata||{}, strip=t=>String(t||'').replace(/<[^>]*>/g,' ');
+  const cats=strip(em.Categories&&em.Categories.value).replace(/\|/g,' | '), desc=strip(em.ImageDescription&&em.ImageDescription.value), name=strip(em.ObjectName&&em.ObjectName.value)||(p.title||'').replace(/^File:/,'').replace(/\.\w+$/,'');
+  const text=`${p.title} ${name} ${desc} ${cats}`;
+  if(BAD_BG.test(p.title))return null;
+  return {title:p.title,name,url:ii.thumburl||ii.url,page:ii.descriptionurl,width:ii.width,rel:relevanceScore(text),feat:/Featured pictures/i.test(cats),quality:/Quality images|Valued images/i.test(cats),rank:p.index||99};
+}
+const IIPROPS='&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=ImageDescription|ObjectName|Categories&iiurlwidth=1920';
+async function commonsQuery(extra){
+  const j=await (await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*${IIPROPS}${extra}`)).json();
+  return Object.values((j.query&&j.query.pages)||{}).map(toCandidate).filter(Boolean);
+}
+const commonsSearch=(q,limit=30)=>commonsQuery(`&generator=search&gsrnamespace=6&gsrlimit=${limit}&gsrsearch=${encodeURIComponent(q)}`);
 const deckCache={};
 async function buildDeck(key){
   if(deckCache[key])return deckCache[key];
-  const cfg=BACKDROPS[key], jobs=[];
+  const cfg=BACKDROPS[key], jobs=[commonsQuery('&titles='+encodeURIComponent(cfg.seeds.map(f=>'File:'+f).join('|'))).catch(()=>[])];
   for(const q of cfg.queries){jobs.push(commonsSearch(q+FEAT).catch(()=>[]));jobs.push(commonsSearch(q).catch(()=>[]));}
-  const timeout=new Promise(r=>setTimeout(()=>r('timeout'),4500));
+  const timeout=new Promise(r=>setTimeout(()=>r('timeout'),5000));
   const found=await Promise.race([Promise.all(jobs),timeout]);
-  const live=found==='timeout'?[]:[].concat(...found);
-  const seeds=cfg.seeds.map(FP);
-  // live results (featured pictures first) fill the deck; known seeds top it up
-  const deck=[...new Set([...live.slice(0,Math.max(0,cfg.size-seeds.length)),...seeds,...live])].slice(0,cfg.size);
-  return deckCache[key]=deck;
+  const all=found==='timeout'?[]:[].concat(...found), seen=new Set(), pool=[];
+  for(const c of all)if(!seen.has(c.title)&&c.rel>=6){seen.add(c.title);pool.push(c)}
+  pool.sort((a,b)=>(b.rel+(b.feat?3:0)+(b.quality?2:0))-(a.rel+(a.feat?3:0)+(a.quality?2:0)));
+  return deckCache[key]=pool.slice(0,cfg.size);
 }
 let activeLayer='A', currentBiome=null;
-function tryLoad(urls){
-  return new Promise((resolve,reject)=>{
-    let i=0;
-    const next=()=>{ if(i>=urls.length)return reject(); const img=new Image(); const u=urls[i++]; img.onload=()=>resolve(u); img.onerror=next; img.referrerPolicy='no-referrer'; img.src=u; };
-    next();
-  });
+function loadForAudit(url){
+  return new Promise((resolve,reject)=>{const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>resolve(img);img.onerror=reject;img.src=url});
+}
+async function pickBackdrop(biome){
+  const deck=shuffle(await buildDeck(biome));
+  for(const cand of deck.slice(0,8)){
+    let img; try{img=await loadForAudit(cand.url)}catch(e){continue}
+    let px=null; try{px=auditPixels(img)}catch(e){}
+    const aest=aestheticScore(cand,px), total=aest+cand.rel;
+    const row={biome,photo:cand.name,aesthetic:aest,relevance:cand.rel,total,result:total>=AUDIT_MIN?'kept':'replaced'};
+    window.bgAudit.push(row); console.log('[background audit]',row);
+    if(total>=AUDIT_MIN)return {cand,aest,url:cand.url};
+  }
+  return null;
+}
+function setCredit(r){
+  const el=$('photoCredit'); if(!el)return;
+  if(!r){el.hidden=true;return}
+  el.hidden=false; el.href=r.cand.page||'#'; el.title=`Aesthetic ${r.aest}/10 + fishing relevance ${r.cand.rel}/10`; el.textContent=`Photo: ${r.cand.name.slice(0,44)} · Audit ${r.aest}+${r.cand.rel}`;
 }
 async function setBackdrop(biome){
   if(biome===currentBiome)return; currentBiome=biome;
-  const cfg=BACKDROPS[biome], incoming=activeLayer==='A'?$('bgB'):$('bgA'), outgoing=activeLayer==='A'?$('bgA'):$('bgB');
-  let bg=cfg.fallback;
-  try{ const deck=shuffle(await buildDeck(biome)); bg=`url("${await tryLoad(deck)}")`; }catch(e){}   // random pick; skips dead links
+  const cfg=BACKDROPS[biome], layerOf=()=>activeLayer==='A'?[$('bgB'),$('bgA')]:[$('bgA'),$('bgB')];
+  const swap=bg=>{const [incoming,outgoing]=layerOf();incoming.style.backgroundImage=bg;incoming.classList.add('show');outgoing.classList.remove('show');activeLayer=activeLayer==='A'?'B':'A'};
+  if(!$('bgA').classList.contains('show')&&!$('bgB').classList.contains('show'))swap(cfg.fallback);   // gradient first, photo fades in when it passes the audit
+  let r=null; try{r=await pickBackdrop(biome)}catch(e){}
   if(currentBiome!==biome)return;
-  incoming.style.backgroundImage=bg; incoming.classList.add('show'); outgoing.classList.remove('show');
-  activeLayer=activeLayer==='A'?'B':'A';
+  if(r){swap(`url("${r.url}")`);setCredit(r)}else setCredit(null);
 }
 
 /* ================= BIOME & SEASON ================= */
@@ -759,15 +861,93 @@ async function loadLaunches(lat,lon,place){
 }
 
 /* ================= MAIN LOAD ================= */
+/* ================= FISHING POTENTIAL + WEATHER OUTLOOK ================= */
+const TI=14;                                   // today's position in the 29-day arrays (14 past, today, 14 ahead)
+let WX=null; const wxState={past:2,next:2};
+const rateWord=n=>n>=80?'Great':n>=60?'Good':n>=40?'Fair':'Poor';
+function sunHours(days,d){const f=v=>{const m=/T(\d\d):(\d\d)/.exec(v||'');return m?(+m[1]+ +m[2]/60):null};const a=f(days.sunrise&&days.sunrise[d]),b=f(days.sunset&&days.sunset[d]);return [a==null?6:a,b==null?20:b]}
+function hourScore(h,days,i){                  // 0-100 from pressure trend, wind, rain, light, cloud and temperature
+  const d=Math.floor(i/24), mid=(i%24)+.5, [sr,ss]=sunHours(days,d);
+  const p=h.pressure_msl[i], p3=h.pressure_msl[Math.max(0,i-3)], dp=(Number.isFinite(p)&&Number.isFinite(p3))?p-p3:0;
+  const sp=dp<-3?70:dp<-0.3?100:dp<=0.3?88:dp<=2?72:45;
+  const w=h.wind_speed_10m[i]||0, sw=w<=3?85:w<=10?100:w<=15?78:w<=20?50:w<=25?28:10;
+  const r=h.precipitation[i]||0, code=h.weather_code[i], srn=[95,96,99].includes(code)?5:r<0.05?100:r<0.5?75:r<2?45:15;
+  const c=h.cloud_cover[i]??50, sc=c<20?70:c<40?86:c<=90?100:92;
+  const t=h.temperature_2m[i]??60, st=t>=45&&t<=85?100:t>=35&&t<45?75:t>85&&t<=92?72:t>=20&&t<35?50:t>92?40:25;
+  const sl=(Math.abs(mid-sr)<=1.5||Math.abs(mid-ss)<=1.5)?100:(mid>sr&&mid<ss)?72:45;
+  return Math.round(.25*sp+.2*sw+.2*srn+.15*sl+.1*sc+.1*st);
+}
+function buildFishing(h,days){
+  const HS=[],DS=[]; for(let i=0;i<h.time.length;i++)HS[i]=hourScore(h,days,i);
+  for(let d=0;d<days.time.length;d++){
+    const [sr,ss]=sunHours(days,d); let sum=0,n=0;
+    for(let k=0;k<24;k++){const i=d*24+k; if(HS[i]==null)continue; if(k+.5>=sr-1&&k+.5<=ss+1){sum+=HS[i];n++}}
+    if(!n)for(let k=0;k<24;k++){const i=d*24+k;if(HS[i]!=null){sum+=HS[i];n++}}
+    DS[d]=n?Math.round(sum/n):0;
+  }
+  return {HS,DS};
+}
+const meter=v=>`<div class="meter" role="img" aria-label="Fishing potential ${v} out of 100, ${rateWord(v)}" title="Fishing potential ${v} / 100"><i style="height:${100-v}%"></i></div>`;
+function baroFor(d){
+  const x=WX, hp=x.h.pressure_msl.slice(d*24,d*24+24).filter(Number.isFinite);
+  if(hp.length<4)return '<span class="baro">Barometer unavailable</span>';
+  const avg=hp.reduce((a,b)=>a+b,0)/hp.length, delta=hp[hp.length-1]-hp[0], dir=delta>1?'rising':delta<-1?'falling':'steady';
+  const val=x.inHg?`${(avg*0.029530).toFixed(2)} inHg`:`${Math.round(avg)} hPa`;
+  const arrow=dir==='rising'?'<path d="M2 11 L8 3 L14 11"/>':dir==='falling'?'<path d="M2 5 L8 13 L14 5"/>':'<path d="M2 8 H14 M10 4 L14 8 L10 12"/>';
+  return `<span class="baro ${dir}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${arrow}</svg>Barometer ${dir} · ${val}</span>`;
+}
+function dayTile(d){
+  const x=WX, days=x.days, h=x.h, today=d===TI, past=d<TI;
+  const hc=h.cloud_cover.slice(d*24,d*24+24).filter(Number.isFinite), hr=h.precipitation.slice(d*24,d*24+24).filter(Number.isFinite);
+  const cloud=hc.length?hc.reduce((a,b)=>a+b,0)/hc.length:0, mm=hr.reduce((a,b)=>a+b,0), score=x.DS[d];
+  const rain=past?`Rain: ${mm.toFixed(1)} mm`:`Rain chance up to ${days.precipitation_probability_max[d] ?? '—'}%`;
+  return `<div class="metric day${today?' today':''}"${today?' aria-current="date"':''}>
+   <div class="day-main">${today?'<em class="badge-today">Today</em>':''}<b>${fmt(days.temperature_2m_max[d])} / ${fmt(days.temperature_2m_min[d])}</b><span>${dateLabel(days.time[d])} · ${weatherText(days.weather_code[d])}</span><span>${rain}</span>${baroFor(d)}<span class="fp-line">Fishing: <b>${score}</b> · ${rateWord(score)}</span></div>
+   <div class="day-side"><div class="wx" title="Cloud cover ${Math.round(cloud)}%, precipitation ${mm.toFixed(1)} mm">${wxIcon(cloud,mm,days.weather_code[d])}<span class="sr-only">Cloud cover about ${Math.round(cloud)} percent, precipitation about ${mm.toFixed(1)} millimeters</span></div>${meter(score)}</div>
+   <div class="day-actions"><button type="button" class="btn btn-ghost btn-sm" data-hourly="${d}" aria-label="Hourly forecast for ${dateLabel(days.time[d])}">Hourly</button></div>
+  </div>`;
+}
+function wxControls(key){
+  const n=wxState[key], more=n<14, less=n>2;
+  return `${more?`<button type="button" class="btn btn-ghost btn-sm" id="${key}More" data-wx="${key}:more">Show ${n<7?7:14} days</button>`:''}${less?`<button type="button" class="btn btn-ghost btn-sm" id="${key}Less" data-wx="${key}:less">Show less</button>`:''}`;
+}
+function renderWeather(focusId,msg){
+  const x=WX; if(!x)return;
+  const range=(a,b)=>{const r=[];for(let d=a;d<b;d++)r.push(d);return r};
+  const pastD=range(TI-wxState.past,TI), nextD=range(TI+1,TI+1+wxState.next);
+  const rainRecent=x.h.precipitation.slice(TI*24-48,TI*24).reduce((a,b)=>a+(b||0),0), rainNext=x.h.precipitation.slice(TI*24,TI*24+48).reduce((a,b)=>a+(b||0),0), windNext=Math.max(...x.h.wind_speed_10m.slice(TI*24,TI*24+48));
+  $('trend').innerHTML=`
+   <section class="wx-group" aria-labelledby="wxPast"><div class="wx-head"><h4 class="wx-label" id="wxPast">Past ${wxState.past} days</h4><div class="wx-ctrl">${wxControls('past')}</div></div><div class="grid days">${pastD.map(dayTile).join('')}</div></section>
+   <section class="wx-group wx-now" aria-labelledby="wxToday"><div class="wx-head"><h4 class="wx-label today-label" id="wxToday">Today</h4></div><div class="grid days">${dayTile(TI)}</div></section>
+   <section class="wx-group" aria-labelledby="wxNext"><div class="wx-head"><h4 class="wx-label" id="wxNext">Next ${wxState.next} days</h4><div class="wx-ctrl">${wxControls('next')}</div></div><div class="grid days">${nextD.map(dayTile).join('')}</div></section>
+   <p class="small">Fishing bar: red is low, green is high. It scores pressure, wind, rain, light, clouds and temperature.</p>
+   <p class="small">Past 48 h rain: ${rainRecent.toFixed(1)} mm · Next 48 h: ${rainNext.toFixed(1)} mm · Peak wind: ${Math.round(windNext)} mph</p>
+   <p class="sr-only" role="status" aria-live="polite" id="wxLive">${msg||''}</p>`;
+  if(focusId){const el=$(focusId)||$(focusId.replace(/(More|Less)$/,m=>m==='More'?'Less':'More')); if(el)el.focus()}
+}
+function openHourly(d){
+  const x=WX, days=x.days, h=x.h, today=d===TI, start=today?TI*24+x.curHour:d*24, rows=[];
+  for(let i=start;i<start+24&&i<h.time.length;i++)rows.push(i);
+  const best=rows.reduce((b,i)=>x.HS[i]>x.HS[b]?i:b,rows[0]);
+  const fmtHour=i=>{const dt=new Date(h.time[i]);let t=dt.toLocaleTimeString(undefined,{hour:'numeric'});if(Math.floor(i/24)!==Math.floor(start/24))t=dt.toLocaleDateString(undefined,{weekday:'short'})+' '+t;return t};
+  $('hrTitle').textContent=today?'Today: next 24 hours':`${dateLabel(days.time[d])}: 24 hours`;
+  $('hrSub').textContent=`Best hour: ${fmtHour(best)} · ${x.HS[best]} (${rateWord(x.HS[best])})`;
+  $('hrBody').innerHTML=rows.map(i=>{
+    const dd=Math.floor(i/24), mid=(i%24)+.5, [sr,ss]=sunHours(days,dd), night=!(mid>sr&&mid<ss), v=x.HS[i];
+    return `<tr class="${i===best?'best':''}"><th scope="row">${fmtHour(i)}</th><td>${wxIcon(h.cloud_cover[i]??0,h.precipitation[i]||0,h.weather_code[i],30,night)}</td><td>${fmt(h.temperature_2m[i])}</td><td>${Math.round(h.wind_speed_10m[i]||0)} mph</td><td class="col-rain">${(h.precipitation[i]||0).toFixed(1)} mm</td><td><div class="rate"><div class="hmeter" role="img" aria-label="Fishing potential ${v} out of 100"><i style="width:${100-v}%"></i></div><span><b>${v}</b> ${rateWord(v)}</span></div></td></tr>`;
+  }).join('');
+  $('hrDialog').showModal(); $('hrScroll').scrollTop=0;
+}
+
 async function load(lat,lon,label,geo){
- const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=4&past_days=2&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl,temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset`;
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=15&past_days=14&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl,temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset`;
  const r=await fetch(url); if(!r.ok)throw new Error('Weather service unavailable'); const d=await r.json();
  const c=d.current, days=d.daily, h=d.hourly;
  const consensus=await getTemperatureConsensus(lat,lon,c.temperature_2m);
  setQuality(lat,lon,c.wind_speed_10m);
  $('wind').textContent=`${Math.round(c.wind_speed_10m)} mph ${compass(c.wind_direction_10m)}`;
- $('todayRange').textContent=`${fmt(days.temperature_2m_max[2])} / ${fmt(days.temperature_2m_min[2])}`;
- $('rain').textContent=`${days.precipitation_probability_max[2] ?? '—'}% chance`;
+ $('todayRange').textContent=`${fmt(days.temperature_2m_max[TI])} / ${fmt(days.temperature_2m_min[TI])}`;
+ $('rain').textContent=`${days.precipitation_probability_max[TI] ?? '—'}% chance`;
  $('updated').textContent=`${new Date().toLocaleString()} · live weather`;
 
  const biome=biomeFor(lat,lon), season=seasonFor(lat);
@@ -776,26 +956,20 @@ async function load(lat,lon,label,geo){
  $('biomeChip').textContent=`Biome: ${BACKDROPS[biome].label}`;
  $('season').textContent=SEASON_LABEL[season];
  $('place').textContent=`${label?label+' · ':''}${lat.toFixed(3)}, ${lon.toFixed(3)}${nearLake?' · Great Lakes / New York region':''}`;
- $('weatherSummary').textContent=`Currently ${weatherText(c.weather_code)}. Air temperature is ${fmt(consensus.average)}, with ${Math.round(c.wind_speed_10m)} mph ${compass(c.wind_direction_10m)} wind. Today’s forecast reaches ${fmt(days.temperature_2m_max[2])}, with a ${days.precipitation_probability_max[2] ?? 'low'}% maximum precipitation chance. Air temperature is not a substitute for water temperature.`;
+ $('weatherSummary').textContent=`Currently ${weatherText(c.weather_code)}. Air temperature is ${fmt(consensus.average)}, with ${Math.round(c.wind_speed_10m)} mph ${compass(c.wind_direction_10m)} wind. Today’s forecast reaches ${fmt(days.temperature_2m_max[TI])}, with a ${days.precipitation_probability_max[TI] ?? 'low'}% maximum precipitation chance. Air temperature is not a substitute for water temperature.`;
 
- const rainRecent=h.precipitation.slice(0,48).reduce((a,b)=>a+(b||0),0);
- const rainNext=h.precipitation.slice(48,96).reduce((a,b)=>a+(b||0),0);
- const windNext=Math.max(...h.wind_speed_10m.slice(48,96));
- $('trend').innerHTML=`<div class="grid days">${days.time.slice(0,Math.min(days.time.length,5)).map((day,i)=>{
-    const hp=h.pressure_msl.slice(i*24,i*24+24).filter(Number.isFinite), hc=h.cloud_cover.slice(i*24,i*24+24).filter(Number.isFinite), hr=h.precipitation.slice(i*24,i*24+24).filter(Number.isFinite);
-    const cloud=hc.length?hc.reduce((a,b)=>a+b,0)/hc.length:0, mm=hr.reduce((a,b)=>a+b,0);
-    let baro='<span class="baro">Barometer unavailable</span>';
-    if(hp.length>3){ const avg=hp.reduce((a,b)=>a+b,0)/hp.length, delta=hp[hp.length-1]-hp[0], dir=delta>1?'rising':delta<-1?'falling':'steady';
-      const val=inHg?`${(avg*0.029530).toFixed(2)} inHg`:`${Math.round(avg)} hPa`;
-      const arrow=dir==='rising'?'<path d="M2 11 L8 3 L14 11"/>':dir==='falling'?'<path d="M2 5 L8 13 L14 5"/>':'<path d="M2 8 H14 M10 4 L14 8 L10 12"/>';
-      baro=`<span class="baro ${dir}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${arrow}</svg>Barometer ${dir} · ${val}</span>`; }
-    return `<div class="metric day"><div class="day-main"><b>${fmt(days.temperature_2m_max[i])} / ${fmt(days.temperature_2m_min[i])}</b><span>${dateLabel(day)} · ${weatherText(days.weather_code[i])}</span><span>Rain chance up to ${days.precipitation_probability_max[i] ?? '—'}%</span>${baro}</div><div class="wx" title="Cloud cover ${Math.round(cloud)}%, precipitation ${mm.toFixed(1)} mm">${wxIcon(cloud,mm,days.weather_code[i])}<span class="sr-only">Cloud cover about ${Math.round(cloud)} percent, precipitation about ${mm.toFixed(1)} millimeters</span></div></div>`;}).join('')}</div><p>Previous 48 hours: ${rainRecent.toFixed(1)} mm precipitation. Next 48 hours: ${rainNext.toFixed(1)} mm forecast precipitation; peak forecast wind ${Math.round(windNext)} mph. ${rainRecent>5?'Recent rainfall may have raised stream flow or clouded water.':'Little recent rain is indicated; stream flows may remain relatively low.'} ${rainNext>5?'Rain is forecast soon, so expect possible changes in stream clarity and flow.':'No major rain signal in the next 48 hours.'}</p>`;
+ const rainRecent=h.precipitation.slice(TI*24-48,TI*24).reduce((a,b)=>a+(b||0),0);
+ const rainNext=h.precipitation.slice(TI*24,TI*24+48).reduce((a,b)=>a+(b||0),0);
+ const fp=buildFishing(h,days);
+ WX={h,days,inHg,HS:fp.HS,DS:fp.DS,curHour:parseInt((c.time||'').slice(11,13),10)||0};
+ wxState.past=2; wxState.next=2; renderWeather();
+ $('todayScore').textContent=`${fp.DS[TI]} / 100`;
 
  if(nearLake&&!(geo&&geo.state))geo={text:'',state:'New York',country:'United States'};
  renderFish(speciesSet(biome,lat,lon,nearLake),c.wind_speed_10m,rainRecent>5||rainNext>5,season,geo);
 
  // timing
- const rise=days.sunrise?.[2],set=days.sunset?.[2];
+ const rise=days.sunrise?.[TI],set=days.sunset?.[TI];
  const win={summer:['Dawn to mid-morning','Last 90 minutes before dark'],tropical:['Dawn to mid-morning','Last 90 minutes before dark'],winter:['Late morning to mid-afternoon','Dawn or the last hour of light'],spring:['Dawn and the last 2 hours of light','Midday warm-up'],fall:['Dawn and the last 2 hours of light','Midday warm-up']}[season];
  $('bestWindow').textContent=win[0];$('backupWindow').textContent=win[1];
  $('timingReason').textContent=`${rise&&set?`Sunrise ${timeLabel(rise)} · Sunset ${timeLabel(set)}. `:''}${SEASON_TIP[season]}`;
@@ -839,7 +1013,7 @@ async function generate(lat,lon,label){
   setHeroStatus('Plan ready. Scroll down to read it.');
   buildEdgeFish();
   const returned=fishBack();                                                    // fish swims back home first
-  if(returned&&!reduceMotion)await new Promise(r=>setTimeout(r,1150));
+  if(returned&&!reduceMotion)await new Promise(r=>setTimeout(r,returned));
   $('deep').scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
   setTimeout(()=>$('plan').focus({preventScroll:true}),700);
  }catch(err){
@@ -864,15 +1038,29 @@ orb.addEventListener('pointerdown',()=>hold(true));
 ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>orb.addEventListener(ev,()=>hold(false)));
 orb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')hold(true)});
 orb.addEventListener('keyup',()=>hold(false));
-let fishOut=false; const fishSvg=orb.querySelector('svg');
-function fishAway(){fishOut=true;fishSvg.classList.remove('back');fishSvg.classList.add('away')}      // swims off, clipped by the button's edge
-function fishBack(){if(!fishOut)return false;fishOut=false;fishSvg.classList.remove('away');fishSvg.classList.add('back');fishSvg.addEventListener('animationend',()=>fishSvg.classList.remove('back'),{once:true});return true}
+let fishOut=false,awayAt=0; const fishSvg=orb.querySelector('svg');
+function fishAway(){awayAt=Date.now();fishOut=true;fishSvg.classList.remove('back');fishSvg.classList.add('away')}      // swims off, clipped by the button's edge
+function fishBack(){   // waits for the swim-away to finish, then swims home; returns total ms until the fish is home (0 if it never left)
+ if(!fishOut)return 0; fishOut=false; const wait=Math.max(0,950-(Date.now()-awayAt));
+ setTimeout(()=>{fishSvg.classList.remove('away');fishSvg.classList.add('back');const done=e=>{if(e.animationName==='swimBack'){fishSvg.classList.remove('back');fishSvg.removeEventListener('animationend',done)}};fishSvg.addEventListener('animationend',done);},wait);
+ return wait+1100;}
 orb.addEventListener('click',()=>{
  if(fishOut)return;
  glow.classList.add('boost'); clearTimeout(glowTimer);
  glowTimer=setTimeout(()=>glow.classList.remove('boost'),2000); // holds 2s, then eases back over 2s (CSS)
  fishAway(); useCurrent();
 });
+
+/* ----- Weather outlook controls + hourly view ----- */
+$('trend').addEventListener('click',e=>{
+  const w=e.target.closest('[data-wx]'), hr=e.target.closest('[data-hourly]');
+  if(hr){openHourly(+hr.dataset.hourly);return}
+  if(!w)return;
+  const [key,dir]=w.dataset.wx.split(':'), n=wxState[key];
+  wxState[key]=dir==='more'?(n<7?7:14):(n>7?7:2);
+  renderWeather(w.id,`Showing ${key==='past'?'past':'next'} ${wxState[key]} days`);
+});
+$('hrClose').addEventListener('click',()=>$('hrDialog').close());
 
 /* ----- Alternate location menu ----- */
 const dlg=$('locDialog');
