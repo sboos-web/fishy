@@ -3,296 +3,588 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local Fishing Plan</title>
+<title>Local Fishing Plan — Field &amp; Bite Forecast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
-  --ink:#f7f1e3; --muted:#d6dcd3; --accent:#ff9a5a; --accent-ink:#2a1004; --foam:#a8f0dc; --warn:#ffd36e;
-  --card:rgba(2,20,30,.82); --line:rgba(247,241,227,.18);
-  --tile:rgba(46,116,156,.30); --tile-line:rgba(168,240,220,.22); --tile-2:rgba(6,40,62,.92);
-  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
-  --head:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
-  --mono:"Barlow Condensed","Arial Narrow",sans-serif;
-  /* spacing scale */
-  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; --s7:3rem;
-  /* radius + elevation scale */
-  --r-sm:8px; --r-md:14px; --r-lg:22px;
-  --sh-1:0 1px 2px rgba(0,0,0,.35); --sh-2:0 6px 16px rgba(0,0,0,.30);
+  --bg:#061018;
+  --surface:#0b1926;
+  --surface-2:#102334;
+  --surface-glass:rgba(8,19,29,.84);
+  --ink:#f5f2eb;
+  --muted:#a6b7c6;
+  --faint:#6f8396;
+  --accent:#e8834a;
+  --accent-hover:#f3945e;
+  --accent-ink:#1a0b03;
+  --foam:#58d6c2;
+  --warn:#f5be58;
+  --line:rgba(245,242,235,.11);
+  --line-strong:rgba(245,242,235,.2);
+  --font-display:"Instrument Serif",Georgia,serif;
+  --font-sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  --max-w:1100px;
+  --r-sm:8px;
+  --r-md:12px;
+  --r-lg:18px;
+  --shadow-card:0 14px 36px rgba(0,0,0,.42);
 }
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth;background:#b58d4d}
-body{margin:0;background:#020e1c;color:var(--ink);font:400 1.125rem/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,h3,h4{font-family:var(--head);font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;margin:0}
-p{margin:var(--s2) 0;color:var(--muted)}
-a{color:var(--accent)}
-:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #0b57d0}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg);font-size:16px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:400 1rem/1.6 var(--font-sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+h1,h2{
+  font-family:var(--font-display);
+  font-weight:400;
+  letter-spacing:-0.015em;
+  line-height:1.04;
+  margin:0;
+}
+h3,h4{
+  font-family:var(--font-sans);
+  font-weight:700;
+  letter-spacing:-0.01em;
+  line-height:1.25;
+  margin:0;
+}
+p{margin:0;color:var(--muted)}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-hover);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--foam);outline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.small{font-size:.95rem}
+.small{font-size:.85rem;color:var(--faint)}
 
 /* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;padding:var(--s3) 1.25rem;border-radius:var(--r-md);border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:800 1.1rem/1.1 var(--head);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:var(--sh-1);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
-.btn:hover{background:#ffb783;box-shadow:var(--sh-2);transform:translateY(-1px)}
-.btn:active{transform:translateY(0) scale(.98);box-shadow:var(--sh-1)}
-.btn-ghost{background:rgba(255,255,255,.08);color:var(--ink)}
-.btn-ghost:hover{background:rgba(255,154,90,.26)}
-.btn-row{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  min-height:42px;padding:.55rem 1.1rem;border-radius:var(--r-sm);
+  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+  font:600 .88rem/1 var(--font-sans);cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover);transform:translateY(-1px);box-shadow:0 6px 18px rgba(232,131,74,.25)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-ghost{background:rgba(245,242,235,.04);border-color:var(--line-strong);color:var(--ink)}
+.btn-ghost:hover{background:rgba(245,242,235,.1);border-color:rgba(245,242,235,.34);color:#fff;box-shadow:none;text-decoration:none}
+.btn-sm{min-height:36px;padding:.4rem .8rem;font-size:.82rem}
+.btn-row{display:flex;flex-wrap:wrap;gap:.65rem}
 
-/* ---------- Fixed backdrop ---------- */
-.sky{position:fixed;inset:0 0 auto 0;height:100vh;height:100lvh;z-index:0;background:#10385a;overflow:hidden}
-.bg{position:absolute;inset:0;background-size:cover;background-position:center 62%;opacity:0;transition:opacity 1.4s ease}
-.bg.show{opacity:1}
-.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,14,28,.62) 0%,rgba(2,14,28,.12) 38%,rgba(2,14,28,0) 60%,rgba(2,14,28,.25) 100%)}
+/* ---------- Backdrop & Subtle Bathymetric Lines ---------- */
+.sky{position:fixed;inset:0;z-index:0;background:#07141f;overflow:hidden;pointer-events:none}
+.bg{
+  position:absolute;inset:0;background-size:cover;background-position:center 58%;
+  opacity:0;transform:scale(1.03);
+  transition:opacity 1.5s ease,transform 8s ease-out;
+  filter:saturate(.85) brightness(.72);
+}
+.bg.show{opacity:1;transform:scale(1)}
+.scrim{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(6,16,24,.22) 0%,rgba(6,16,24,.86) 84%),
+    linear-gradient(180deg,rgba(6,16,24,.6) 0%,rgba(6,16,24,.28) 45%,var(--bg) 100%);
+}
+.topo-lines{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:
+    linear-gradient(to right,rgba(245,242,235,.022) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(245,242,235,.022) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 78% 68% at 50% 42%,#000 35%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 78% 68% at 50% 42%,#000 35%,transparent 100%);
+}
 
-/* ---------- Landing ---------- */
-.hero{position:relative;z-index:2;height:100vh;height:100svh;min-height:480px;display:flex;align-items:center;justify-content:center;padding:var(--s4);overflow:hidden}
-.hero-inner{width:max(33.333vw,340px);max-width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(.5rem,2vh,1.5rem);text-align:center}
-.hero h1,.hero .lede{text-wrap:balance}
-.hero h1{font-size:clamp(2rem,min(4vw,6.5vh),4.4rem);font-style:italic;letter-spacing:.015em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
-.hero .lede{font-size:clamp(1rem,min(1.5vw,2.6vh),1.3rem);max-width:30rem;margin:0;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7)}
-.eyebrow{font:700 clamp(.85rem,1.4vh,1rem)/1 var(--mono);text-transform:uppercase;letter-spacing:.3em;color:var(--warn);background:rgba(2,20,30,.7);padding:var(--s2) var(--s4);border-radius:999px;border:1px solid var(--line)}
-.orb-wrap{position:relative;width:clamp(130px,min(20vw,32vh),520px);aspect-ratio:1;margin:var(--s2) 0}
-.glow{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) scale(1.4);border-radius:50%;background:radial-gradient(closest-side,rgba(150,225,255,.95) 55%,rgba(150,225,255,0) 100%);filter:blur(14px);opacity:.55;transition:transform 2s ease-out,opacity 2s ease-out;pointer-events:none}
-.glow.boost{transform:translate(-50%,-50%) scale(2.1);opacity:1;transition:transform .35s ease-out,opacity .35s ease-out}
-.orb{overflow:hidden;position:relative;z-index:1;width:100%;height:100%;border-radius:50%;border:4px solid rgba(255,255,255,.55);background:radial-gradient(circle at 34% 26%,#4fb0ff 0%,#1b6fe0 52%,#0a3d9c 100%);box-shadow:0 14px 40px rgba(5,40,110,.55),inset 0 -10px 24px rgba(0,20,80,.35),inset 0 8px 18px rgba(255,255,255,.25);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .18s ease}
-.orb.held{transform:scale(.9)}
-.orb svg{width:58%;height:auto;overflow:visible}
-.orb svg.away{animation:swimAway .95s cubic-bezier(.45,.05,.75,.5) forwards}
-.orb svg.back{animation:swimBack 1.05s cubic-bezier(.2,.6,.3,1) both}
-@keyframes swimAway{0%{transform:translateX(0) rotate(0)}15%{transform:translateX(-18%) rotate(-6deg)}35%{transform:translateX(-52%) rotate(6deg)}55%{transform:translateX(-92%) rotate(-6deg)}75%{transform:translateX(-128%) rotate(5deg)}100%{transform:translateX(-170%) rotate(0)}}
-@keyframes swimBack{0%{transform:translateX(170%) rotate(0)}25%{transform:translateX(122%) rotate(5deg)}50%{transform:translateX(68%) rotate(-5deg)}75%{transform:translateX(24%) rotate(4deg)}100%{transform:translateX(0) rotate(0)}}
-.orb.busy{animation:pulse 1.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 28px 8px rgba(150,225,255,.55),0 14px 40px rgba(5,40,110,.55)}50%{box-shadow:0 0 60px 22px rgba(150,225,255,.9),0 14px 40px rgba(5,40,110,.55)}}
-#heroStatus{margin:0;min-height:2.2rem;font-size:clamp(.95rem,1.7vh,1.1rem);color:#fff;font-weight:700;background:rgba(3,22,40,.65);padding:var(--s2) var(--s4);border-radius:var(--r-md);max-width:34rem}
+/* ---------- Top Navigation ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:35;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.9rem clamp(1rem,4vw,2.5rem);
+  background:linear-gradient(180deg,rgba(6,16,24,.86) 0%,rgba(6,16,24,0) 100%);
+  transition:background .25s ease,border-color .25s ease;
+}
+.topbar.stuck{
+  background:rgba(6,16,24,.92);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{
+  display:inline-flex;align-items:center;gap:.6rem;
+  color:var(--ink);font:600 .8rem/1 var(--font-mono);
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.brand:hover{text-decoration:none;color:var(--ink)}
+.brand-badge{
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(232,131,74,.55);background:rgba(232,131,74,.12);
+  display:grid;place-items:center;
+}
 
-/* ---------- Underwater ---------- */
-#deep{position:relative;z-index:2;background:linear-gradient(180deg,#2aa7cb 0,#1488b3 6%,#0d6a97 18%,#0a4d78 38%,#062f52 62%,#031d35 82%,#010a14 100%);margin-top:38px;overflow:hidden}
-#deep::before{content:"";position:absolute;inset:0 0 auto 0;height:70vh;background:repeating-linear-gradient(105deg,rgba(255,255,255,.07) 0 40px,rgba(255,255,255,0) 40px 120px);mask-image:linear-gradient(#000,transparent);-webkit-mask-image:linear-gradient(#000,transparent);pointer-events:none}
-.wave{position:absolute;left:0;top:-37px;width:100%;height:38px;display:block}
-.edge-fish{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.ef{position:absolute;opacity:.8;animation:bob 7s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translate(0,0)}to{transform:translate(var(--dx,12px),var(--dy,-14px))}}
-.content{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:var(--s6) clamp(1rem,4vw,2rem) 0;display:flex;flex-direction:column;gap:var(--s5);counter-reset:sec}
-.top-actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s3)}
-.page-head h2{font-size:clamp(2.4rem,6vw,3.8rem);font-style:italic}
-.page-head p{margin:var(--s2) 0 0}
-.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
-.chip{font:700 .95rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:var(--s2) var(--s3);border-radius:999px;background:var(--tile-2);border:1px solid var(--line);color:var(--ink)}
-.card{background-image:radial-gradient(rgba(247,241,227,.07) 1px,transparent 1.5px);background-size:16px 16px;background-color:var(--card);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5);box-shadow:var(--sh-2)}
-.card>:last-child{margin-bottom:0}
-.card h3.sec{counter-increment:sec;font-size:1.8rem;color:var(--accent);margin-bottom:var(--s4)}
-.card h3.sec::before{content:counter(sec,decimal-leading-zero);display:block;font:700 .95rem/1 var(--mono);letter-spacing:.22em;color:var(--foam);margin-bottom:var(--s2)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--s3)}
-.grid.days{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-.grid+p{margin-top:var(--s4)}
-.metric{padding:var(--s3) var(--s4);background:var(--tile);border:1px solid var(--tile-line);border-radius:var(--r-md);min-width:0}
-.metric b{display:block;font:800 1.9rem/1.1 var(--head);text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
-.metric span{font-size:.95rem;color:var(--muted)}
-.metric.day{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
-.day-main{min-width:0;flex:1 1 auto}
-.day-main b{font-size:1.7rem;margin-bottom:var(--s1)}
-.day-main span{display:block;line-height:1.35}
-.baro{display:inline-flex!important;align-items:center;gap:var(--s2);margin-top:var(--s1);font-weight:700;overflow-wrap:anywhere}
-.baro.rising{color:var(--foam)}.baro.falling{color:var(--warn)}.baro.steady{color:var(--muted)}
-.baro svg{flex:0 0 14px}
-.wx{flex:0 0 80px;width:80px;height:80px;border-radius:var(--r-md);background:var(--tile-2);border:1px solid var(--tile-line);display:grid;place-items:center}
-.wx svg{width:64px;height:64px;display:block}
-.fish{display:grid;grid-template-columns:180px minmax(0,1fr);gap:var(--s5);padding:var(--s5) 0;border-top:1px solid var(--line)}
-.fish:first-of-type{border-top:0;padding-top:0}
-.fish:last-of-type{padding-bottom:0}
-.fish-art{width:150px;height:240px;background:var(--tile-2);border:1px solid var(--tile-line);border-radius:var(--r-md);overflow:hidden;display:grid;place-items:center;justify-self:center;align-self:start}
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;z-index:2;min-height:100vh;min-height:100svh;
+  display:flex;align-items:center;justify-content:center;
+  padding:5.5rem 1.5rem 3.5rem;text-align:center;
+}
+.hero-inner{max-width:680px;display:flex;flex-direction:column;align-items:center;gap:1.35rem}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.45rem;
+  font:500 .75rem/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--foam);background:rgba(88,214,194,.08);
+  border:1px solid rgba(88,214,194,.24);padding:.42rem .85rem;border-radius:999px;
+}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--foam)}
+.hero h1{font-size:clamp(3rem,7.2vw,5.25rem);color:var(--ink)}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero .lede{max-width:32rem;font-size:clamp(1rem,1.7vw,1.15rem);color:var(--muted)}
+
+.orb-wrap{position:relative;width:clamp(168px,20vw,216px);aspect-ratio:1;margin:.5rem 0;display:grid;place-items:center}
+.compass-ring{
+  position:absolute;inset:-12%;border-radius:50%;
+  border:1px dashed rgba(245,242,235,.18);
+  animation:driftSpin 50s linear infinite;pointer-events:none;
+}
+@keyframes driftSpin{to{transform:rotate(360deg)}}
+.glow{
+  position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,131,74,.34) 0%,rgba(88,214,194,.14) 58%,transparent 76%);
+  filter:blur(16px);transform:scale(1.15);opacity:.6;
+  transition:transform 1.8s ease-out,opacity 1.8s ease-out;pointer-events:none;
+}
+.glow.boost{transform:scale(1.75);opacity:1;transition:transform .35s ease-out,opacity .35s ease-out}
+.orb{
+  position:relative;z-index:2;width:100%;height:100%;border-radius:50%;
+  border:1.5px solid rgba(245,242,235,.28);
+  background:radial-gradient(circle at 32% 26%,#1c4463 0%,#0b1d2e 68%,#061018 100%);
+  box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.22);
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;
+  padding:.9rem;transition:transform .2s cubic-bezier(.16,1,.3,1),border-color .2s ease,box-shadow .2s ease;
+}
+.orb:hover{transform:scale(1.03);border-color:var(--accent);box-shadow:0 22px 52px rgba(0,0,0,.7),0 0 0 6px rgba(232,131,74,.12)}
+.orb.held{transform:scale(.94)}
+.orb svg{width:48%;height:auto;overflow:visible}
+.orb-label{font:600 .7rem/1 var(--font-mono);letter-spacing:.15em;text-transform:uppercase;color:var(--ink)}
+.orb.busy{animation:pulse 1.35s ease-in-out infinite;border-color:var(--foam)}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(88,214,194,.42),0 18px 44px rgba(0,0,0,.6)}
+  50%{box-shadow:0 0 0 20px rgba(88,214,194,0),0 18px 44px rgba(0,0,0,.6)}
+}
+#heroStatus{
+  font:400 .84rem/1.3 var(--font-mono);color:var(--muted);
+  background:rgba(11,25,38,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line);padding:.48rem .95rem;border-radius:999px;min-height:2.1rem;
+  display:inline-flex;align-items:center;
+}
+
+/* ---------- Plan Section ---------- */
+#deep{
+  position:relative;z-index:3;
+  background:linear-gradient(180deg,rgba(7,18,28,.94) 0%,var(--bg) 160px);
+  border-top:1px solid var(--line-strong);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding-bottom:4.5rem;
+}
+.section-nav{
+  position:sticky;top:0;z-index:30;
+  background:rgba(6,16,24,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:.65rem clamp(1rem,4vw,2.5rem);
+}
+.section-nav-inner{
+  max-width:var(--max-w);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.nav-links{display:flex;align-items:center;gap:.25rem;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{
+  font:500 .75rem/1 var(--font-mono);text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);padding:.45rem .7rem;border-radius:var(--r-sm);white-space:nowrap;
+}
+.nav-links a:hover{background:rgba(245,242,235,.06);color:var(--ink);text-decoration:none}
+
+.content{
+  max-width:var(--max-w);margin:0 auto;
+  padding:clamp(2rem,4.5vw,3.25rem) clamp(1rem,4vw,2rem) 0;
+  display:flex;flex-direction:column;gap:2rem;counter-reset:sec;
+}
+
+.page-head{
+  display:grid;grid-template-columns:1fr auto;align-items:end;gap:1.25rem;
+  padding-bottom:1.5rem;border-bottom:1px solid var(--line-strong);
+}
+.kicker{font:600 .74rem/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.45rem}
+.page-head h2{font-size:clamp(2.2rem,4.8vw,3.4rem)}
+#place{font:400 .88rem/1.4 var(--font-mono);color:var(--muted);margin-top:.45rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-end}
+.chip{
+  font:500 .74rem/1.1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;
+  padding:.38rem .7rem;border-radius:var(--r-sm);
+  background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+}
+.chip.accent{border-color:rgba(88,214,194,.3);background:rgba(88,214,194,.08);color:var(--foam)}
+
+.bento-2{display:grid;grid-template-columns:1fr 1.45fr;gap:1.35rem}
+.split-2{display:grid;grid-template-columns:1fr 1fr;gap:1.35rem}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:clamp(1.25rem,2.8vw,1.85rem);box-shadow:var(--shadow-card);
+  display:flex;flex-direction:column;gap:1.1rem;
+}
+.card-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  padding-bottom:.8rem;border-bottom:1px solid var(--line);
+}
+.card h3.sec{
+  counter-increment:sec;font-size:clamp(1.15rem,2vw,1.35rem);color:var(--ink);
+  display:flex;align-items:baseline;gap:.6rem;
+}
+.card h3.sec::before{
+  content:counter(sec,decimal-leading-zero);
+  font:600 .76rem/1 var(--font-mono);letter-spacing:.14em;color:var(--accent);
+}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.75rem}
+.grid.days{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.metric{
+  padding:.9rem 1rem;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--r-md);display:flex;flex-direction:column;gap:.28rem;min-width:0;
+}
+.metric.lead{border-color:rgba(232,131,74,.45);background:linear-gradient(155deg,rgba(232,131,74,.11),var(--surface-2) 65%)}
+.metric .m-label{font:500 .72rem/1.1 var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.metric b{font:400 1.85rem/1.05 var(--font-display);color:var(--ink);overflow-wrap:anywhere}
+.metric .m-sub{font-size:.82rem;color:var(--muted);line-height:1.35}
+
+.metric.day{gap:.65rem}
+.day-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.day-when{font:600 .74rem/1.2 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--foam)}
+.day-hi-lo{font:400 1.45rem/1.1 var(--font-display);color:var(--ink);margin-top:.15rem}
+.day-meta{font-size:.82rem;color:var(--muted);text-transform:capitalize}
+.wx{
+  flex:0 0 46px;width:46px;height:46px;border-radius:var(--r-sm);
+  background:rgba(6,16,24,.55);border:1px solid var(--line);display:grid;place-items:center;
+}
+.wx svg{width:36px;height:36px;display:block}
+.baro{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font:500 .73rem/1.2 var(--font-mono);padding-top:.5rem;border-top:1px solid var(--line);
+}
+.baro.rising{color:var(--foam)}.baro.falling{color:var(--warn)}.baro.steady{color:var(--faint)}
+.baro svg{flex:0 0 13px}
+
+/* ---------- Species ---------- */
+#fishList{display:flex;flex-direction:column;gap:1.1rem}
+.fish{
+  display:grid;grid-template-columns:152px minmax(0,1fr);gap:1.35rem;
+  padding:1.25rem;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);
+}
+.fish-art{
+  width:136px;height:210px;background:#07131e;border:1px solid var(--line-strong);
+  border-radius:var(--r-sm);overflow:hidden;display:grid;place-items:center;justify-self:center;align-self:start;
+}
 .fish-art img{width:100%;height:100%;object-fit:contain;display:block}
 .fish-art svg{width:100%;height:100%}
-.fish-copy{min-width:0}
-.fish h4{font-size:1.7rem;margin:0 0 var(--s3)}
-.tag{display:inline-block;font:700 .9rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:var(--s1) var(--s3);margin-left:var(--s3);vertical-align:middle}
-dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--s2) var(--s4);margin:0 0 var(--s3)}
-dt{color:var(--foam);font:700 .95rem/1.7 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-dd{margin:0}
-.fish-copy>p{margin:var(--s2) 0}
-.record{margin-top:var(--s3);padding:var(--s3) var(--s4);background:var(--tile);border:1px solid var(--tile-line);border-left:5px solid var(--warn);border-radius:var(--r-md);font-size:1rem;color:var(--ink)}
-.record b{color:var(--warn)}
-.record .btn{margin-top:var(--s3);min-height:44px;padding:var(--s2) var(--s4);font-size:1rem}
-.credit{font:600 .9rem/1.3 var(--mono);letter-spacing:.04em;color:var(--muted);margin-top:var(--s3)}
-.launch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s4) 0;border-top:1px solid var(--line)}
-.launch:first-of-type{border-top:0;padding-top:0}
-.launch b{font:800 1.3rem/1.1 var(--head);text-transform:uppercase;letter-spacing:.02em}
-.refs{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
-.refs li{display:grid;gap:var(--s2)}
-.refs .btn{justify-content:flex-start;text-align:left;width:100%}
-#locations ul{margin:0;padding-left:1.2rem;display:grid;gap:var(--s3)}
-
-/* ---------- Seabed ---------- */
-.sandbed{position:relative;z-index:2;margin-top:170px;background:linear-gradient(#e3c58a,#c9a665 60%,#b58d4d);padding:1.7rem var(--s4) var(--s3)}
-.crest{position:absolute;left:0;top:-38px;width:100%;height:40px;display:block}
-.weeds{position:absolute;left:0;right:0;top:-162px;height:170px;pointer-events:none;z-index:1}
-.weed{position:absolute;bottom:0;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}
-@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-.foot{position:relative;z-index:2;text-align:center}
-.foot p{color:#2b2112;font:700 .92rem/1.3 var(--mono);letter-spacing:.03em;margin:var(--s1) auto;max-width:760px}
-.crab{position:absolute;left:3%;top:-60px;width:64px;height:40px;z-index:3}
-.crab .claw{transform-origin:50px 22px;animation:snip 2.6s ease-in-out infinite}
-@keyframes snip{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(4deg)}90%{transform:rotate(-10deg)}}
-
-/* ---------- Dialog / inputs ---------- */
-dialog{border:2px solid var(--accent);border-radius:var(--r-lg);background:#06263f;color:var(--ink);padding:var(--s5);width:min(520px,calc(100vw - 2rem));font-family:var(--body);box-shadow:var(--sh-2)}
-dialog::backdrop{background:rgba(1,10,20,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-dialog h2{font-size:1.9rem;margin-bottom:var(--s2)}
-label{display:block;font-weight:700;margin:var(--s4) 0 var(--s2)}
-input[type=text]{width:100%;min-height:48px;font:inherit;padding:var(--s2) var(--s4);border-radius:var(--r-md);border:2px solid #8fb4c8;background:#0b3556;color:#fff;transition:border-color .15s ease,background .15s ease}
-input[type=text]:hover{border-color:var(--foam)}
-input[type=text]::placeholder{color:#a9c6d6}
-#results{display:grid;gap:var(--s2);margin-top:var(--s4)}
-#results .btn{justify-content:flex-start;text-align:left}
-#locMsg{margin:var(--s3) 0 0}
-
-/* ---------- Motion ---------- */
-@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.hero-inner>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
-.hero-inner>*:nth-child(1){animation-delay:.1s}.hero-inner>*:nth-child(2){animation-delay:.25s}.hero-inner>*:nth-child(3){animation-delay:.4s}.hero-inner>*:nth-child(4){animation-delay:.6s}.hero-inner>*:nth-child(5){animation-delay:.85s}
-#deep .content>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
-#deep::after{content:"";position:absolute;inset:0 0 auto 0;height:90vh;background:radial-gradient(ellipse 40% 30% at 18% 6%,rgba(168,240,220,.16),transparent 70%),radial-gradient(ellipse 35% 25% at 82% 14%,rgba(255,255,255,.1),transparent 70%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
-@keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-
-/* ---------- Tablet ---------- */
-@media(max-width:1020px){
-  .hero-inner{width:min(100%,520px)}
+.fish-copy{min-width:0;display:flex;flex-direction:column;gap:.75rem}
+.fish-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.fish h4{font:400 1.55rem/1.1 var(--font-display);color:var(--ink)}
+.fish-idx{font:600 .8rem/1 var(--font-mono);color:var(--accent);margin-right:.3rem}
+.tag{
+  font:600 .7rem/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--foam);background:rgba(88,214,194,.09);border:1px solid rgba(88,214,194,.24);
+  border-radius:var(--r-sm);padding:.25rem .55rem;
 }
+dl{
+  display:grid;grid-template-columns:96px minmax(0,1fr);gap:.45rem .9rem;
+  margin:0;padding:.8rem .95rem;background:rgba(6,16,24,.45);border:1px solid var(--line);border-radius:var(--r-sm);
+}
+dt{font:600 .72rem/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+dd{margin:0;font-size:.9rem;color:var(--ink)}
+.record{
+  padding:.75rem .95rem;background:rgba(245,190,88,.07);
+  border:1px solid rgba(245,190,88,.24);border-left:3px solid var(--warn);
+  border-radius:var(--r-sm);font-size:.86rem;color:var(--ink);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;
+}
+.record b{color:var(--warn);font:600 .74rem/1 var(--font-mono);text-transform:uppercase;letter-spacing:.05em}
+
+/* ---------- Launches, Locations, Sources ---------- */
+.launch-list{display:flex;flex-direction:column;gap:.6rem}
+.launch{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.85rem;
+  padding:.85rem 1rem;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);
+}
+.launch b{font-size:.95rem;font-weight:600;color:var(--ink)}
+.launch span.meta{display:block;font:400 .76rem/1.35 var(--font-mono);color:var(--muted);margin-top:.15rem}
+
+#locations ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.7rem}
+#locations li{position:relative;padding-left:1.25rem;font-size:.92rem;color:var(--muted)}
+#locations li::before{content:"›";position:absolute;left:0;top:-1px;font:600 1rem/1.4 var(--font-mono);color:var(--accent)}
+#locations li b{color:var(--ink)}
+
+.refs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.75rem}
+.refs li{
+  display:flex;flex-direction:column;gap:.35rem;padding:.9rem 1rem;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);
+}
+.refs a{font-weight:600;font-size:.92rem;color:var(--ink)}
+.refs a:hover{color:var(--accent);text-decoration:none}
+
+.switch-box{
+  background:linear-gradient(135deg,var(--surface-2),rgba(232,131,74,.1));
+  border-color:rgba(232,131,74,.4);
+  flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;
+}
+
+.site-foot{
+  max-width:var(--max-w);margin:3rem auto 0;padding:1.5rem clamp(1rem,4vw,2rem) 0;
+  border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;
+  font:400 .75rem/1.4 var(--font-mono);color:var(--faint);
+}
+
+/* ---------- Dialog ---------- */
+dialog{
+  border:1px solid var(--line-strong);border-radius:var(--r-lg);
+  background:var(--surface);color:var(--ink);padding:1.6rem;
+  width:min(470px,calc(100vw - 2rem));font-family:var(--font-sans);box-shadow:0 24px 60px rgba(0,0,0,.65);
+}
+dialog::backdrop{background:rgba(3,9,15,.8);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+dialog h2{font-size:1.75rem;margin-bottom:.25rem}
+label{display:block;font:600 .74rem/1 var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:1.1rem 0 .4rem}
+input[type=text]{
+  width:100%;min-height:44px;font:400 .95rem/1.2 var(--font-sans);
+  padding:.55rem .9rem;border-radius:var(--r-sm);border:1px solid var(--line-strong);
+  background:var(--bg);color:var(--ink);
+}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+#results{display:flex;flex-direction:column;gap:.45rem;margin-top:.9rem}
+#results .btn{justify-content:flex-start;text-align:left;width:100%;white-space:normal;line-height:1.35}
+#locMsg{margin-top:.75rem;font:400 .8rem/1.3 var(--font-mono);color:var(--foam)}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-inner>*{animation:rise .7s cubic-bezier(.16,1,.3,1) both}
+.hero-inner>*:nth-child(2){animation-delay:.08s}
+.hero-inner>*:nth-child(3){animation-delay:.16s}
+.hero-inner>*:nth-child(4){animation-delay:.24s}
+.hero-inner>*:nth-child(5){animation-delay:.32s}
+
 @media(max-width:900px){
-  .fish{grid-template-columns:160px minmax(0,1fr);gap:var(--s4)}
-  .fish-art{width:140px}
-  dl{grid-template-columns:96px minmax(0,1fr)}
-  .card{padding:var(--s5) var(--s4)}
+  .bento-2,.split-2{grid-template-columns:1fr}
+  .page-head{grid-template-columns:1fr;align-items:start}
+  .chips{justify-content:flex-start}
 }
-/* ---------- Mobile ---------- */
 @media(max-width:620px){
-  body{font-size:1.05rem}
-  .eyebrow{letter-spacing:.2em}
-  .card{padding:var(--s4)}
-  .card h3.sec{font-size:1.6rem}
-  .fish{grid-template-columns:1fr;gap:var(--s4)}
-  .fish-art{justify-self:center}
-  dl{grid-template-columns:1fr;gap:0}
-  dt{margin-top:var(--s2)}
-  .btn-row .btn,.top-actions .btn{flex:1 1 100%}
-  .metric.day{gap:var(--s3)}
-  .wx{flex-basis:72px;width:72px;height:72px}
-  .wx svg{width:56px;height:56px}
-  .sandbed{margin-top:150px}
-  .weeds{top:-142px;height:150px}
+  .fish{grid-template-columns:1fr;padding:1rem}
+  .fish-art{width:128px;height:192px}
+  dl{grid-template-columns:1fr;gap:.2rem}
+  dt{margin-top:.4rem}dt:first-child{margin-top:0}
+  .btn-row .btn{flex:1 1 100%}
+  .switch-box{flex-direction:column;align-items:stretch}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .ef,.weed,.orb.busy,.crab .claw,#deep::after,.hero-inner>*,#deep .content>*{animation:none}
-  .orb svg.away{animation:none;opacity:0}.orb svg.back{animation:none}
-  .glow,.glow.boost,.bg{transition:none}
-  .btn,.btn:hover,.btn:active{transition:none;transform:none}
+  .compass-ring,.orb.busy,.hero-inner>*{animation:none}
+  .bg,.glow,.btn,.orb{transition:none}
 }
 </style>
 </head>
 <body>
 
-<div class="sky" aria-hidden="true"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><div class="scrim"></div></div>
+<div class="sky" aria-hidden="true">
+  <div class="bg" id="bgA"></div>
+  <div class="bg" id="bgB"></div>
+  <div class="scrim"></div>
+</div>
+<div class="topo-lines" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-badge" aria-hidden="true">
+      <svg width="15" height="9" viewBox="0 0 120 70" fill="none" stroke="#e8834a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 35 Q52 -2 100 36 L114 52"/>
+        <path d="M6 35 Q52 72 100 34 L114 18"/>
+      </svg>
+    </span>
+    <span>Local Fishing Plan</span>
+  </a>
+  <button class="btn btn-ghost btn-sm" id="navSearch" type="button">Change Location</button>
+</header>
 
 <main id="main">
   <!-- LANDING -->
   <section class="hero" id="top" aria-labelledby="heroTitle">
-  <div class="hero-inner">
-    <span class="eyebrow">BITE FORECAST</span>
-    <h1 id="heroTitle">Your local fishing plan</h1>
-    <p class="lede">Press the fish. We’ll read your location and build a plan.</p>
-    <div class="orb-wrap">
-      <div class="glow" id="glow" aria-hidden="true"></div>
-      <button class="orb" id="goBtn" type="button" aria-label="Find my fishing plan using my current location">
-        <svg viewBox="0 0 120 70" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 35 Q52 -2 100 36 L114 52"/>
-          <path d="M6 35 Q52 72 100 34 L114 18"/>
-        </svg>
-      </button>
+    <div class="hero-inner">
+      <span class="eyebrow">Bite Forecast</span>
+      <h1 id="heroTitle">Your local fishing <em>plan.</em></h1>
+      <p class="lede">Press the emblem to read your location, barometric trend, target species, and public launches.</p>
+      <div class="orb-wrap">
+        <div class="compass-ring" aria-hidden="true"></div>
+        <div class="glow" id="glow" aria-hidden="true"></div>
+        <button class="orb" id="goBtn" type="button" aria-label="Find my fishing plan using my current location">
+          <svg viewBox="0 0 120 70" fill="none" stroke="#f5f2eb" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 35 Q52 -2 100 36 L114 52"/>
+            <path d="M6 35 Q52 72 100 34 L114 18"/>
+          </svg>
+          <span class="orb-label">Locate</span>
+        </button>
+      </div>
+      <p id="heroStatus" role="status" aria-live="polite">Tap the emblem to begin.</p>
+      <button class="btn btn-ghost btn-sm" id="altHero" type="button" hidden>Enter a location instead</button>
     </div>
-    <p id="heroStatus" role="status" aria-live="polite">Tap the fish to begin.</p>
-    <button class="btn btn-ghost" id="altHero" type="button" hidden>Enter a location instead</button>
-  </div>
   </section>
 
   <!-- UNDERWATER PLAN -->
   <div id="deep" hidden>
-    <svg class="wave" viewBox="0 0 1200 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 L0 18 Q75 0 150 18 T300 18 T450 18 T600 18 T750 18 T900 18 T1050 18 T1200 18 L1200 38Z" fill="#2aa7cb"/></svg>
-    <div class="edge-fish" id="edgeFish" aria-hidden="true"></div>
+    <nav class="section-nav" aria-label="Plan sections">
+      <div class="section-nav-inner">
+        <div class="nav-links">
+          <a href="#sec-read">Conditions</a>
+          <a href="#sec-fish">Species</a>
+          <a href="#sec-time">Windows &amp; Spots</a>
+          <a href="#sec-trend">Barometer</a>
+          <a href="#sec-launches">Launches</a>
+          <a href="#sec-refs">Sources</a>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="toTop">↑ Top</button>
+      </div>
+    </nav>
 
     <div class="content" id="plan" tabindex="-1">
-      <div class="top-actions">
-        <button class="btn btn-ghost" type="button" id="toTop">↑ Back to surface</button>
-      </div>
-
       <header class="page-head">
-        <h2>Your fishing plan</h2>
-        <p id="place">Finding your location…</p>
-        <div class="chips"><span class="chip" id="updated">Loading local conditions…</span><span class="chip" id="season">Seasonal pattern</span><span class="chip" id="biomeChip">Biome</span></div>
+        <div>
+          <span class="kicker">Field Brief</span>
+          <h2>Your fishing plan</h2>
+          <p id="place">Finding your location…</p>
+        </div>
+        <div class="chips">
+          <span class="chip accent" id="season">Seasonal pattern</span>
+          <span class="chip" id="biomeChip">Biome</span>
+          <span class="chip" id="updated">Loading local conditions…</span>
+        </div>
       </header>
 
-      <section class="card" aria-labelledby="h-pot">
-        <h3 class="sec" id="h-pot">Overall fishing potential</h3>
-        <div class="grid">
-          <div class="metric"><b id="qualityScore">— / 100</b><span id="qualityLabel">Regional freshwater potential</span></div>
-          <div class="metric"><b id="todayScore">— / 100</b><span>Today’s fishability estimate</span></div>
-        </div>
-        <p id="qualityReason">Regional score compares freshwater habitat, species diversity and season length. It is an illustrative index, not a scientific measurement.</p>
-      </section>
+      <div class="bento-2" id="sec-read">
+        <section class="card" aria-labelledby="h-pot">
+          <div class="card-head">
+            <h3 class="sec" id="h-pot">Overall fishing potential</h3>
+          </div>
+          <div class="grid">
+            <div class="metric lead">
+              <span class="m-label">Today’s Estimate</span>
+              <b id="todayScore">— / 100</b>
+              <span class="m-sub">Wind &amp; surface comfort</span>
+            </div>
+            <div class="metric">
+              <span class="m-label">Regional Index</span>
+              <b id="qualityScore">— / 100</b>
+              <span class="m-sub" id="qualityLabel">Regional freshwater potential</span>
+            </div>
+          </div>
+          <p id="qualityReason">Regional score compares freshwater habitat, species diversity and season length. It is an illustrative index, not a scientific measurement.</p>
+        </section>
 
-      <section class="card" aria-labelledby="h-read">
-        <h3 class="sec" id="h-read">Today’s read</h3>
-        <div class="grid">
-          <div class="metric"><b id="nowTemp">—</b><span>Air temperature</span></div>
-          <div class="metric"><b id="wind">—</b><span>Wind</span></div>
-          <div class="metric"><b id="todayRange">—</b><span>Today’s high / low</span></div>
-          <div class="metric"><b id="rain">—</b><span>Precipitation outlook</span></div>
-        </div>
-        <p id="weatherSummary">Loading current, recent and upcoming weather…</p>
-      </section>
+        <section class="card" aria-labelledby="h-today">
+          <div class="card-head">
+            <h3 class="sec" id="h-today">Today’s read</h3>
+          </div>
+          <div class="grid">
+            <div class="metric">
+              <span class="m-label">Air Temp</span>
+              <b id="nowTemp">—</b>
+              <span class="m-sub">Station consensus</span>
+            </div>
+            <div class="metric">
+              <span class="m-label">Wind</span>
+              <b id="wind">—</b>
+              <span class="m-sub">Speed &amp; direction</span>
+            </div>
+            <div class="metric">
+              <span class="m-label">High / Low</span>
+              <b id="todayRange">—</b>
+              <span class="m-sub">Today’s range</span>
+            </div>
+            <div class="metric">
+              <span class="m-label">Precipitation</span>
+              <b id="rain">—</b>
+              <span class="m-sub">Peak chance</span>
+            </div>
+          </div>
+          <p id="weatherSummary">Loading current, recent and upcoming weather…</p>
+        </section>
+      </div>
 
-      <section class="card" aria-labelledby="h-fish">
-        <h3 class="sec" id="h-fish">Top three species to target</h3>
+      <section class="card" id="sec-fish" aria-labelledby="h-fish">
+        <div class="card-head">
+          <h3 class="sec" id="h-fish">Top three species to target</h3>
+        </div>
         <div id="fishList"><p>Building recommendations from your location and the seasonal pattern…</p></div>
       </section>
 
-      <section class="card" aria-labelledby="h-time">
-        <h3 class="sec" id="h-time">Best time to fish</h3>
-        <div class="grid">
-          <div class="metric"><b id="bestWindow">Dawn / late afternoon</b><span>Primary window</span></div>
-          <div class="metric"><b id="backupWindow">Midday warm-up</b><span>Secondary window</span></div>
-        </div>
-        <p id="timingReason">Low light often improves bites; warming afternoon hours can help in cooler seasons.</p>
-      </section>
+      <div class="split-2" id="sec-time">
+        <section class="card" aria-labelledby="h-time">
+          <div class="card-head">
+            <h3 class="sec" id="h-time">Best time to fish</h3>
+          </div>
+          <div class="grid">
+            <div class="metric lead">
+              <span class="m-label">Primary Window</span>
+              <b id="bestWindow">Dawn / late afternoon</b>
+              <span class="m-sub">Highest bite odds</span>
+            </div>
+            <div class="metric">
+              <span class="m-label">Secondary Window</span>
+              <b id="backupWindow">Midday warm-up</b>
+              <span class="m-sub">Alternative window</span>
+            </div>
+          </div>
+          <p id="timingReason">Low light often improves bites; warming afternoon hours can help in cooler seasons.</p>
+        </section>
 
-      <section class="card" aria-labelledby="h-trend">
-        <h3 class="sec" id="h-trend">Weather trend: past 2 days + next 2 days</h3>
+        <section class="card" aria-labelledby="h-where">
+          <div class="card-head">
+            <h3 class="sec" id="h-where">Where to start</h3>
+          </div>
+          <div id="locations"></div>
+        </section>
+      </div>
+
+      <section class="card" id="sec-trend" aria-labelledby="h-trend">
+        <div class="card-head">
+          <h3 class="sec" id="h-trend">Weather trend: past 2 days + next 2 days</h3>
+        </div>
         <div id="trend"><p>Loading weather history and forecast…</p></div>
       </section>
 
-      <section class="card" aria-labelledby="h-launch">
-        <h3 class="sec" id="h-launch">Nearby public boat launches</h3>
+      <section class="card" id="sec-launches" aria-labelledby="h-launch">
+        <div class="card-head">
+          <h3 class="sec" id="h-launch">Nearby public boat launches</h3>
+        </div>
         <div id="launches"><p>Looking for public boat launches…</p></div>
         <p class="small">Launch data comes from OpenStreetMap volunteers. Confirm access, fees and water levels before you go.</p>
       </section>
 
-      <section class="card" aria-labelledby="h-where">
-        <h3 class="sec" id="h-where">Where to start</h3>
-        <div id="locations"></div>
-      </section>
-
-      <section class="card" aria-labelledby="h-refs">
-        <h3 class="sec" id="h-refs">Local reports &amp; useful references</h3>
+      <section class="card" id="sec-refs" aria-labelledby="h-refs">
+        <div class="card-head">
+          <h3 class="sec" id="h-refs">Local reports &amp; useful references</h3>
+        </div>
         <ul class="refs" id="sources"></ul>
         <p class="small">Local reports are regional clues, not a guarantee that fish are present at your exact spot. Confirm access and current regulations before fishing.</p>
       </section>
 
-      <section class="card" aria-labelledby="h-alt">
-        <h3 class="sec" id="h-alt">Fishing somewhere else?</h3>
-        <p>Pick another lake, river, town or coast and we’ll build a plan for it instead of your current location.</p>
+      <section class="card switch-box" aria-labelledby="h-alt">
+        <div>
+          <h3 class="sec" id="h-alt">Fishing somewhere else?</h3>
+          <p style="margin-top:.35rem">Pick another lake, river, town or coast and we’ll build a plan for it instead of your current location.</p>
+        </div>
         <div class="btn-row">
           <button class="btn" type="button" id="altBtn">Choose a different location</button>
           <button class="btn btn-ghost" type="button" id="useMine">Use my current location</button>
@@ -300,26 +592,10 @@ input[type=text]::placeholder{color:#a9c6d6}
       </section>
     </div>
 
-    <div class="sandbed">
-      <div class="weeds" id="weeds" aria-hidden="true"></div>
-      <svg class="crest" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L0 22 Q100 2 200 20 T400 20 T600 22 T800 16 T1000 22 T1200 18 L1200 40Z" fill="#e3c58a"/></svg>
-      <svg class="crab" viewBox="0 0 64 40" aria-hidden="true">
-        <g stroke="#8f2a1c" stroke-width="2" stroke-linecap="round" fill="none"><path d="M16 28 L5 33 M17 31 L9 38 M48 28 L59 33 M47 31 L55 38 M24 34 L20 39 M40 34 L44 39"/></g>
-        <g fill="#e8553d" stroke="#8f2a1c" stroke-width="1.5" stroke-linejoin="round">
-          <path d="M17 20 Q7 20 8 12" fill="none" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M3 9 Q8 -1 13 9 L8 7Z"/>
-          <g class="claw"><path d="M47 20 Q57 20 56 10" fill="none" stroke-width="2.5" stroke-linecap="round"/><path d="M51 9 Q56 -3 61 8 L56 7Z"/></g>
-          <ellipse cx="32" cy="27" rx="18" ry="11"/>
-        </g>
-        <g stroke="#8f2a1c" stroke-width="1.5"><path d="M26 18 L26 12 M38 18 L38 12"/></g>
-        <circle cx="26" cy="10" r="3.2" fill="#fff" stroke="#8f2a1c" stroke-width="1"/><circle cx="38" cy="10" r="3.2" fill="#fff" stroke="#8f2a1c" stroke-width="1"/>
-        <circle cx="26.6" cy="10.4" r="1.4" fill="#111"/><circle cx="38.6" cy="10.4" r="1.4" fill="#111"/>
-      </svg>
-      <div class="foot">
-        <p>Scores and activity are estimates; check conditions on arrival.</p>
-        <p>Photos: Wikimedia Commons · State records: NY DEC (Dec. 2025) · World records: IGFA</p>
-      </div>
-    </div>
+    <footer class="site-foot">
+      <span>Scores and activity are estimates; check conditions on arrival.</span>
+      <span>Photos: Wikimedia Commons · State records: NY DEC (Dec. 2025) · World records: IGFA</span>
+    </footer>
   </div>
 </main>
 
@@ -335,7 +611,7 @@ input[type=text]::placeholder{color:#a9c6d6}
       <button class="btn btn-ghost" type="button" id="locClose">Close</button>
     </div>
   </form>
-  <p id="locMsg" role="status" aria-live="polite" class="small"></p>
+  <p id="locMsg" role="status" aria-live="polite"></p>
   <div id="results"></div>
 </dialog>
 
@@ -348,10 +624,12 @@ const fmt = (n, unit='°F') => n == null ? '—' : `${Math.round(n)}${unit}`;
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateLabel = s => new Date(s+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const timeLabel = s => new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+
+addEventListener('scroll',()=>$('topbar').classList.toggle('stuck',scrollY>36),{passive:true});
+
 const CLOUD_PATH='M11 26 a8 8 0 0 1 -1 -16 a11 11 0 0 1 21 -3 a9 9 0 0 1 3 19 Z';
 function cloudSvg(x,y,k,fill,stroke){return `<g transform="translate(${x} ${y}) scale(${k})"><path d="${CLOUD_PATH}" fill="${fill}" stroke="${stroke}" stroke-width="${1.6/k}" stroke-linejoin="round"/></g>`}
-function sunSvg(cx,cy,r){let rays='';for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);rays+=`<line x1="${cx+c*(r+3)}" y1="${cy+s*(r+3)}" x2="${cx+c*(r+7)}" y2="${cy+s*(r+7)}"/>`}return `<g stroke="#ffd36e" stroke-width="2" stroke-linecap="round">${rays}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd36e"/>`}
-// compact weather-report style icon: cloud cover drawn as sun -> partly cloudy -> overcast, precipitation as drops/flakes/bolt
+function sunSvg(cx,cy,r){let rays='';for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);rays+=`<line x1="${cx+c*(r+3)}" y1="${cy+s*(r+3)}" x2="${cx+c*(r+7)}" y2="${cy+s*(r+7)}"/>`}return `<g stroke="#f5be58" stroke-width="2" stroke-linecap="round">${rays}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f5be58"/>`}
 function wxIcon(cloud,precipMm,code){
   const snow=[71,73,75,77,85,86].includes(code), storm=[95,96,99].includes(code);
   let g='';
@@ -363,11 +641,11 @@ function wxIcon(cloud,precipMm,code){
   const top=hasCloud?(cloud<80?46:47):0;
   if(hasCloud&&(precipMm>0.2||snow||storm)){
     if(snow){ for(const [x,y] of [[22,52],[32,56],[42,52]])g+=`<g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><line x1="${x-3}" y1="${y}" x2="${x+3}" y2="${y}"/><line x1="${x}" y1="${y-3}" x2="${x}" y2="${y+3}"/></g>`; }
-    else if(storm){ g+='<path d="M33 41 L26 52 H32 L29 61 L40 48 H34 L37 41Z" fill="#ffd36e" stroke="#b38a1d" stroke-width="1" stroke-linejoin="round"/>'; }
+    else if(storm){ g+='<path d="M33 41 L26 52 H32 L29 61 L40 48 H34 L37 41Z" fill="#f5be58" stroke="#b38a1d" stroke-width="1" stroke-linejoin="round"/>'; }
     else{ const n=precipMm>8?4:precipMm>2?3:2, xs=n===2?[26,38]:n===3?[22,32,42]:[18,27,36,45], len=precipMm>8?9:precipMm>2?7:5;
-      for(const x of xs)g+=`<line x1="${x}" y1="${top-1}" x2="${x-2.5}" y2="${top-1+len}" stroke="#6fc3ff" stroke-width="2.4" stroke-linecap="round"/>`; }
+      for(const x of xs)g+=`<line x1="${x}" y1="${top-1}" x2="${x-2.5}" y2="${top-1+len}" stroke="#58d6c2" stroke-width="2.4" stroke-linecap="round"/>`; }
   }
-  return `<svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-hidden="true">${g}</svg>`;
+  return `<svg viewBox="0 0 64 64" width="36" height="36" role="img" aria-hidden="true">${g}</svg>`;
 }
 function compass(deg){return ['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]}
 function weatherText(code){
@@ -376,33 +654,30 @@ function weatherText(code){
  if([71,73,75,77,85,86].includes(code))return 'snowy'; if([95,96,99].includes(code))return 'thunderstorms'; return 'mixed';
 }
 
-/* ================= BACKDROP DECKS (photos from Wikimedia Commons) =================
-   Each deck = a few known photos ("seeds") + photos found live on Commons with searches for that scene
-   (horizon over water, fishing boats). The landing page draws randomly from a 20-photo deck; each biome has
-   its own deck (5 photos, 2 for arctic). Photos that fail to load are skipped automatically. */
+/* ================= BACKDROP DECKS ================= */
 const FP = f => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=1920`;
 const FEAT = ' incategory:"Featured pictures on Wikimedia Commons"';
 const BACKDROPS = {
   default:{label:'Open water',size:20,
     seeds:['DFC 1877 Boats drifting on calm water as a pink-and-purple sunset paints the horizon.jpg'],
     queries:['fishing boats calm sea sunrise horizon','fishing boats sunset horizon calm water','small fishing boats lake sunrise horizon','fishing boats anchored sea morning mist','fishing boats fleet sea golden hour','fishing boats dawn ocean horizon','fishermen boats calm bay sunrise'],
-    fallback:'linear-gradient(#f3a7a0,#7b6fa6 45%,#1d3f68)'},
+    fallback:'linear-gradient(160deg,#152a3d,#091622 58%,#061018)'},
   temperate:{label:'Temperate',size:5,
     seeds:['Foggy Watch Hill Cove sunrise.jpg','Little trout bay sunrise.jpg'],
     queries:['fishing boats lake sunrise horizon','fishing boats harbor dawn calm water','fishing boats Atlantic coast sunrise','lobster boats morning horizon','fishing boats Baltic sea sunset'],
-    fallback:'linear-gradient(#f2b58a,#5d8fb5 55%,#1d4b73)'},
+    fallback:'linear-gradient(160deg,#1a344c,#0a1927 58%,#061018)'},
   arctic:{label:'Arctic',size:2,
     seeds:['Bat og isfjell pa Gronland.jpg','Disko-bay-icebergs.jpg'],
     queries:['fishing boat Greenland icebergs sea','fishing boats Lofoten Norway sea horizon','fishing boat Svalbard sea ice','fishing boats Iceland sea midnight sun'],
-    fallback:'linear-gradient(#cfe7f5,#7fb2d1 55%,#2c5d80)'},
+    fallback:'linear-gradient(160deg,#234056,#0d2030 58%,#061018)'},
   tropical:{label:'Tropical',size:5,
     seeds:['DFC 0336 A lone fishing boat glides across a sun-sparkled sea under a pale cloud-streaked sky.jpg','DFC 1877 Boats drifting on calm water as a pink-and-purple sunset paints the horizon.jpg'],
     queries:['fishing boats tropical sea sunset horizon','longtail boats Thailand sunrise sea','outrigger fishing boats Philippines sunrise','dhow fishing boats Zanzibar sunset','fishing boats Maldives horizon'],
-    fallback:'linear-gradient(#ff9f80,#2fb5c9 55%,#0b6a8a)'},
+    fallback:'linear-gradient(160deg,#133b4a,#081f29 58%,#061018)'},
   swamp:{label:'Swamp / wetland',size:5,
     seeds:['Atchafalaya Basin.jpg','Barataria Preserve Louisiana Sunset.jpg'],
     queries:['fishing boat bayou Louisiana water','boat swamp cypress trees fishing','fishing boat Everglades water sunrise','johnboat marsh sunrise','fishing boat wetland mist morning'],
-    fallback:'linear-gradient(#d9c58a,#5f7f58 55%,#24402f)'}
+    fallback:'linear-gradient(160deg,#1d3127,#0c1915 58%,#061018)'}
 };
 const BAD_BG=/map|chart|diagram|painting|drawing|logo|flag|stamp|poster|model|toy|aquarium|museum|cargo|container|tanker|warship|navy|military|ferry|cruise|yacht|sailing|regatta|race|portrait|interior|aerial|drone|satellite|sketch|engraving|lithograph|postcard/i;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -422,7 +697,6 @@ async function buildDeck(key){
   const found=await Promise.race([Promise.all(jobs),timeout]);
   const live=found==='timeout'?[]:[].concat(...found);
   const seeds=cfg.seeds.map(FP);
-  // live results (featured pictures first) fill the deck; known seeds top it up
   const deck=[...new Set([...live.slice(0,Math.max(0,cfg.size-seeds.length)),...seeds,...live])].slice(0,cfg.size);
   return deckCache[key]=deck;
 }
@@ -438,7 +712,7 @@ async function setBackdrop(biome){
   if(biome===currentBiome)return; currentBiome=biome;
   const cfg=BACKDROPS[biome], incoming=activeLayer==='A'?$('bgB'):$('bgA'), outgoing=activeLayer==='A'?$('bgA'):$('bgB');
   let bg=cfg.fallback;
-  try{ const deck=shuffle(await buildDeck(biome)); bg=`url("${await tryLoad(deck)}")`; }catch(e){}   // random pick; skips dead links
+  try{ const deck=shuffle(await buildDeck(biome)); bg=`url("${await tryLoad(deck)}")`; }catch(e){}
   if(currentBiome!==biome)return;
   incoming.style.backgroundImage=bg; incoming.classList.add('show'); outgoing.classList.remove('show');
   activeLayer=activeLayer==='A'?'B':'A';
@@ -447,13 +721,13 @@ async function setBackdrop(biome){
 /* ================= BIOME & SEASON ================= */
 function biomeFor(lat,lon){
   if(Math.abs(lat)>=60)return 'arctic';
-  if(lat>=24.5&&lat<=33.5&&lon>=-95.5&&lon<=-79.5)return 'swamp';   // Gulf Coast, Louisiana, Florida
+  if(lat>=24.5&&lat<=33.5&&lon>=-95.5&&lon<=-79.5)return 'swamp';
   if(Math.abs(lat)<=23.5)return 'tropical';
   return 'temperate';
 }
 function seasonFor(lat){
   if(Math.abs(lat)<=23.5)return 'tropical';
-  const m=new Date().getMonth(); let s=[3,3,0,0,0,1,1,1,2,2,2,3][m]; // 0 spring 1 summer 2 fall 3 winter
+  const m=new Date().getMonth(); let s=[3,3,0,0,0,1,1,1,2,2,2,3][m];
   if(lat<0)s=(s+2)%4; return ['spring','summer','fall','winter'][s];
 }
 const SEASON_TIP={
@@ -500,7 +774,7 @@ function speciesSet(biome,lat,lon,nearLake){
   return ['walleye','yellowPerch','smallmouth'];
 }
 
-/* ================= FISH PHOTOS (always the page's own lead photo for that species) ================= */
+/* ================= FISH PHOTOS ================= */
 const PHOTO_OVERRIDE={smallmouth:'Micropterus_dolomieu.jpg',walleye:'Sander_vitreus.jpg',largemouth:'Largemouth_Bass_on_Black.jpg'};
 const wikiCache={};
 async function wikiImage(title){
@@ -522,10 +796,8 @@ function fishArt(type){
   pike:{body:'M24 50 C59 31 116 31 168 47 L191 54 L166 60 C111 73 59 68 24 50Z',tail:'M25 50 L5 27 L10 50 L5 73Z',fin:'M76 35 Q98 17 120 35 M83 64 Q105 83 127 63',color:'#9aa879',marks:'M54 42 l8 8 m8 -10 l8 10 m8 -10 l8 10 m8 -10 l8 10 m8 -8 l8 8'}
  };
  const f=shapes[type]||shapes.bass;
- return `<svg viewBox="50 -50 100 200" role="img" aria-label="${type} illustration (photo unavailable)" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-90 100 50)"><path d="${f.tail}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2"/><path d="${f.body}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2"/><path d="${f.fin}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2" stroke-linejoin="round"/><path d="${f.marks}" fill="none" stroke="#43584b" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="150" cy="43" r="3.5" fill="#101719"/></g></svg>`;
+ return `<svg viewBox="50 -50 100 200" role="img" aria-label="${type} illustration" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-90 100 50)"><path d="${f.tail}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2"/><path d="${f.body}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2"/><path d="${f.fin}" fill="${f.color}" stroke="#d7dfc9" stroke-width="2" stroke-linejoin="round"/><path d="${f.marks}" fill="none" stroke="#43584b" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="150" cy="43" r="3.5" fill="#101719"/></g></svg>`;
 }
-/* Finds a clean side-view photo, rotates it so the mouth is at the top and the tail at the bottom,
-   and crops tightly around the fish. Photos that can't be read reliably are skipped. */
 function cropVertical(img){
   const nw=img.naturalWidth, nh=img.naturalHeight, f=Math.max(nw,nh)/220;
   const aw=Math.max(8,Math.round(nw/f)), ah=Math.max(8,Math.round(nh/f));
@@ -536,7 +808,7 @@ function cropVertical(img){
   for(let px=0;px<aw;px++){push(px,0);push(px,ah-1)} for(let py=0;py<ah;py++){push(0,py);push(aw-1,py)}
   const med=a=>{const b=a.slice().sort((p,q)=>p-q);return b[b.length>>1]}, bg=bs.map(med);
   let uni=0; for(const i of bpx){const dr=d[i]-bg[0],dg=d[i+1]-bg[1],db=d[i+2]-bg[2];if(dr*dr+dg*dg+db*db<1600)uni++}
-  uni/=bpx.length; if(uni<0.6)return null;                       // busy background: can't isolate the fish
+  uni/=bpx.length; if(uni<0.6)return null;
   const mask=new Uint8Array(N);
   for(let i=0;i<N;i++){const dr=d[i*4]-bg[0],dg=d[i*4+1]-bg[1],db=d[i*4+2]-bg[2];mask[i]=(dr*dr+dg*dg+db*db>2500)?1:0}
   const lab=new Int32Array(N), stack=[]; let best=0,bestId=0,id=0;
@@ -557,42 +829,30 @@ function cropVertical(img){
   for(let i=0;i<N;i++)if(lab[i]===bestId){const dx=(i%aw)-cx,dy=((i/aw)|0)-cy;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
   sxx/=n;syy/=n;sxy/=n;
   const tr=(sxx+syy)/2, df=Math.sqrt(((sxx-syy)/2)**2+sxy*sxy), elong=Math.sqrt((tr+df)/Math.max(1e-6,tr-df));
-  if(elong<1.8)return null;                                       // not a long side-view fish
+  if(elong<1.8)return null;
   const al=0.5*Math.atan2(2*sxy,sxx-syy); let ux=Math.cos(al),uy=Math.sin(al);
   let tmin=1e9,tmax=-1e9,tsum=0;
   for(let i=0;i<N;i++)if(lab[i]===bestId){const t=((i%aw)-cx)*ux+(((i/aw)|0)-cy)*uy;tmin=Math.min(tmin,t);tmax=Math.max(tmax,t);tsum+=t}
-  // which end is the head? (1) mass sits toward the head, (2) the deepest part of the body is nearer the head
   const range=tmax-tmin, B=40, prof=new Float32Array(B);
   for(let i=0;i<N;i++)if(lab[i]===bestId){const t=((i%aw)-cx)*ux+(((i/aw)|0)-cy)*uy;prof[Math.min(B-1,((t-tmin)/range*B)|0)]++}
   let am=6,av=-1; for(let k=6;k<B-6;k++){const v=prof[k-1]+prof[k]+prof[k+1];if(v>av){av=v;am=k}}
   let posW=0,negW=0; for(let k=Math.floor(B*.7);k<Math.floor(B*.88);k++)posW+=prof[k]; for(let k=Math.floor(B*.12);k<Math.floor(B*.3);k++)negW+=prof[k];
-  const cue=(posW-negW)/Math.max(1,posW+negW);                   // (3) head-side shoulder is deeper than the tail-side peduncle
+  const cue=(posW-negW)/Math.max(1,posW+negW);
   const vote=((tsum/n)-(tmin+tmax)/2)/range*3+((am+.5)/B-.5)+cue*1.5;
   if(vote<0){ux=-ux;uy=-uy}
   const phi=-Math.PI/2-Math.atan2(uy,ux), cp=Math.cos(phi), sp=Math.sin(phi);
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(let i=0;i<N;i++)if(lab[i]===bestId){const dx=(i%aw)-cx,dy=((i/aw)|0)-cy,rx=cp*dx-sp*dy,ry=sp*dx+cp*dy;x0=Math.min(x0,rx);x1=Math.max(x1,rx);y0=Math.min(y0,ry);y1=Math.max(y1,ry)}
-  // dorsal fin side: the back is the darker side and carries the taller fin; mirror so it is always on the left
-  const hw=(x1-x0)/2, Hh=y1-y0, B2=30, mn=new Float32Array(B2).fill(1e9), mxv=new Float32Array(B2).fill(-1e9); let lL=0,nL=0,lR=0,nR=0;
-  for(let i=0;i<N;i++)if(lab[i]===bestId){
-    const dx=(i%aw)-cx,dy=((i/aw)|0)-cy,rx=cp*dx-sp*dy,ry=sp*dx+cp*dy, k=Math.min(B2-1,Math.max(0,Math.floor((ry-y0)/Hh*B2)));
-    if(rx<mn[k])mn[k]=rx; if(rx>mxv[k])mxv[k]=rx;
-    if(ry>y0+.15*Hh&&ry<y1-.15*Hh){const lum=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]; if(rx<-.1*hw){lL+=lum;nL++}else if(rx>.1*hw){lR+=lum;nR++}}
-  }
-  let maxL=0,maxR=0; for(let k=Math.floor(B2*.15);k<Math.floor(B2*.85);k++){maxL=Math.max(maxL,-mn[k]);maxR=Math.max(maxR,mxv[k])}
-  const mL=nL?lL/nL:0, mR=nR?lR/nR:0, mirror=(((mR-mL)/(mR+mL+1))*3+(maxL-maxR)/(2*hw))<0;
   const solid=n/Math.max(1,(x1-x0)*(y1-y0)); if(solid<0.25)return null;
   const pad=0.03*Math.max(x1-x0,y1-y0)+2; x0-=pad;y0-=pad;x1+=pad;y1+=pad;
-  const W=x1-x0,H=y1-y0; if(W/H>0.85)return null;                 // must come out taller than wide
+  const W=x1-x0,H=y1-y0; if(W/H>0.85)return null;
   const sc=Math.min(560/H,f);
   const out=document.createElement('canvas'); out.width=Math.max(20,Math.round(W*sc)); out.height=Math.max(20,Math.round(H*sc));
   const o=out.getContext('2d'); o.fillStyle=`rgb(${bg[0]},${bg[1]},${bg[2]})`; o.fillRect(0,0,out.width,out.height);
-  if(mirror){o.translate(out.width,0);o.scale(-1,1);}
   o.scale(sc,sc); o.translate(-x0,-y0); o.rotate(phi); o.translate(-cx,-cy); o.scale(1/f,1/f); o.drawImage(img,0,0);
   return {url:out.toDataURL('image/jpeg',0.9),ratio:W/H,score:Math.min(elong,4)+4*uni+2*solid};
 }
-const MIRROR_OVERRIDE={}; // e.g. {pike:true} mirrors one species if its dorsal fin ever lands on the right
-const FLIP_OVERRIDE={}; // e.g. {smallmouth:true} flips that species' photo 180° if it ever comes out upside-down
+const FLIP_OVERRIDE={};
 function loadFishImage(src){
   return new Promise(resolve=>{
     const img=new Image(); img.crossOrigin='anonymous'; img.referrerPolicy='no-referrer';
@@ -621,18 +881,18 @@ async function hydrateOne(el){
   for(const u of await candidateUrls(sp,key)){
     const r=await loadFishImage(u); if(!r)continue;
     if(!bestR||r.score>bestR.score)bestR=r;
-    if(r.score>=7)break;                                            // clean, elongated, plain background: good enough
+    if(r.score>=7)break;
   }
   if(bestR&&bestR.score>=5.5){
-    let w=Math.min(170,300*bestR.ratio),h=w/bestR.ratio; if(h>340){h=340;w=h*bestR.ratio}
+    let w=Math.min(146,250*bestR.ratio),h=w/bestR.ratio; if(h>270){h=270;w=h*bestR.ratio}
     el.style.width=w+'px'; el.style.height=h+'px';
-    const img=new Image(); img.alt=`Photo of a ${sp.name}, mouth at top, tail at bottom`; img.src=bestR.url; img.style.transform=`${FLIP_OVERRIDE[key]?'rotate(180deg) ':''}${MIRROR_OVERRIDE[key]?'scaleX(-1)':''}`; el.innerHTML=''; el.appendChild(img);
-  }else el.innerHTML=fishArt(sp.art);                               // vertical illustration, head up
+    const img=new Image(); img.alt=`Photo of a ${sp.name}`; img.src=bestR.url; if(FLIP_OVERRIDE[key])img.style.transform='rotate(180deg)'; el.innerHTML=''; el.appendChild(img);
+  }else el.innerHTML=fishArt(sp.art);
 }
 function hydratePhotos(){document.querySelectorAll('.fish-art[data-key]').forEach(hydrateOne)}
 
-/* ================= RECORDS (shown only when directly relevant) ================= */
-const NY_RECORDS={ // NYS DEC state records as of Dec. 10, 2025
+/* ================= RECORDS ================= */
+const NY_RECORDS={
   largemouth:{w:'12 lb 6 oz',water:'Cayuga Lake, Cayuga Co.',date:'7/11/2024'},
   smallmouth:{w:'9 lb 0 oz',water:'St. Lawrence River, St. Lawrence Co.',date:'9/22/2024'},
   bluegill:{w:'2 lb 8 oz',water:'Kohlbach Pond, Broome Co.',date:'8/3/1992'},
@@ -646,7 +906,7 @@ const NY_RECORDS={ // NYS DEC state records as of Dec. 10, 2025
   steelhead:{w:'31 lb 3 oz',water:'Lake Ontario, Niagara Co.',date:'8/14/2004',note:'listed under rainbow trout'},
   walleye:{w:'18 lb 2 oz',water:'St. Lawrence River, St. Lawrence Co.',date:'5/5/2018'}
 };
-const WORLD={ // IGFA all-tackle freshwater records
+const WORLD={
   smallmouth:[{w:'11 lb 15 oz',water:'Dale Hollow Lake',place:'Kentucky/Tennessee, USA',year:1955,country:'US',states:['Kentucky','Tennessee']}],
   largemouth:[{w:'22 lb 4 oz',water:'Montgomery Lake',place:'Georgia, USA',year:1932,country:'US',states:['Georgia']},{w:'22 lb 4 oz (tied)',water:'Lake Biwa',place:'Japan',year:2009,country:'Japan'}],
   walleye:[{w:'25 lb 0 oz',water:'Old Hickory Lake',place:'Tennessee, USA',year:1960,country:'US',states:['Tennessee']}],
@@ -656,8 +916,8 @@ const WORLD={ // IGFA all-tackle freshwater records
   channelCat:[{w:'58 lb 0 oz',water:'Santee-Cooper Reservoir',place:'South Carolina, USA',year:1964,country:'US',states:['South Carolina']}],
   steelhead:[{w:'48 lb 0 oz',water:'Lake Diefenbaker',place:'Saskatchewan, Canada',year:2009,country:'Canada',note:'world record rainbow trout'}],
   bluegill:[{w:'4 lb 12 oz',water:'Ketona Lake',place:'Alabama, USA',year:1950,country:'US',states:['Alabama']}],
-  crappie:[{w:'4 lb 8 oz',water:'Kerr Lake',place:'Virginia, USA',country:'US',states:['Virginia']}],
-  bowfin:[{w:'21 lb 8 oz',water:'Florence',place:'South Carolina, USA',country:'US',states:['South Carolina']}]
+  crappie:[{w:'4 lb 8 oz',water:'Kerr Lake',place:'Virginia, USA',year:1960,country:'US',states:['Virginia']}],
+  bowfin:[{w:'21 lb 8 oz',water:'Florence',place:'South Carolina, USA',year:1980,country:'US',states:['South Carolina']}]
 };
 const isUS=c=>/united states/i.test(c||'');
 function worldRelevant(r,geo){
@@ -665,7 +925,7 @@ function worldRelevant(r,geo){
   return (geo.country||'').toLowerCase().includes(r.country.toLowerCase());
 }
 function recordLine(label,weight,where,when,mapq,note){
-  return `<div class="record"><b>${esc(label)}:</b> ${esc(weight)} · ${esc(where)}${when?' · '+esc(when):''}${note?' ('+esc(note)+')':''}<br><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapq)}">Where it was caught ↗<span class="sr-only"> (opens map in a new tab)</span></a></div>`;
+  return `<div class="record"><div><b>${esc(label)}:</b> ${esc(weight)} · ${esc(where)}${when?' · '+esc(when):''}${note?' ('+esc(note)+')':''}</div><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapq)}">Map ↗<span class="sr-only"> (opens in a new tab)</span></a></div>`;
 }
 function recordHtml(key,geo){
   if(!geo||!geo.country)return '';
@@ -692,7 +952,20 @@ function renderFish(keys,wind,rainTrend,season,geo){
  if(wind>=15)list[0].note+=' Strong wind can make exposed shoreline unsafe; favor protected water.';
  if(rainTrend)list[1].note+=' Recent or incoming rain may change water flow and clarity; check conditions before committing.';
  list[2].note+=' '+SEASON_TIP[season];
- $('fishList').innerHTML=list.map((f,i)=>`<div class="fish"><div class="fish-art" data-key="${f.key}" role="img" aria-label="${esc(f.name)}"></div><div class="fish-copy"><h4>${i+1}. ${esc(f.name)}<span class="tag">${esc(f.tag)}</span></h4><dl><dt>Where</dt><dd>${esc(f.where)}</dd><dt>Best lures</dt><dd>${esc(f.lure)}</dd><dt>Best time</dt><dd>${esc(f.time)}</dd></dl><p>${esc(f.note)}</p>${recordHtml(f.key,geo)}<p class="credit">Photo: Wikipedia / Wikimedia Commons</p></div></div>`).join('');
+ $('fishList').innerHTML=list.map((f,i)=>`
+  <article class="fish">
+    <div class="fish-art" data-key="${f.key}" role="img" aria-label="${esc(f.name)}">${fishArt(f.art)}</div>
+    <div class="fish-copy">
+      <div class="fish-head">
+        <h4><span class="fish-idx">0${i+1}</span>${esc(f.name)}</h4>
+        <span class="tag">${esc(f.tag)}</span>
+      </div>
+      <dl><dt>Where</dt><dd>${esc(f.where)}</dd><dt>Best lures</dt><dd>${esc(f.lure)}</dd><dt>Best time</dt><dd>${esc(f.time)}</dd></dl>
+      <p>${esc(f.note)}</p>
+      ${recordHtml(f.key,geo)}
+      <span class="small">Photo: Wikipedia / Wikimedia Commons</span>
+    </div>
+  </article>`).join('');
  hydratePhotos();
 }
 
@@ -727,7 +1000,7 @@ async function reverseGeo(lat,lon){
  catch(e){return {text:'',state:'',country:''};}
 }
 
-/* ================= BOAT LAUNCHES (OpenStreetMap / Overpass) ================= */
+/* ================= BOAT LAUNCHES ================= */
 function miles(lat1,lon1,lat2,lon2){const R=3958.8,t=x=>x*Math.PI/180,dLa=t(lat2-lat1),dLo=t(lon2-lon1);const a=Math.sin(dLa/2)**2+Math.cos(t(lat1))*Math.cos(t(lat2))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
 async function overpass(q){
  for(const url of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
@@ -749,12 +1022,12 @@ async function loadLaunches(lat,lon,place){
   const named=items.filter(x=>x.name).sort((a,b)=>a.d-b.d), unnamed=items.filter(x=>!x.name&&['yes','public','permissive'].includes((x.tags.access||'').toLowerCase())).sort((a,b)=>a.d-b.d);
   const shown=[...named,...unnamed].slice(0,5);
   if(!shown.length)throw new Error('none');
-  box.innerHTML=shown.map(x=>{
+  box.innerHTML=`<div class="launch-list">${shown.map(x=>{
    const bits=[x.tags.surface?`${x.tags.surface} surface`:'',x.tags.fee==='yes'?'fee':(x.tags.fee==='no'?'no fee':''),x.tags.access?`access: ${x.tags.access}`:''].filter(Boolean).join(' · ');
-   return `<div class="launch"><div><b>${esc(x.name||'Boat ramp (unnamed)')}</b><br><span class="small">${x.d.toFixed(1)} mi away${bits?' · '+esc(bits):''}</span></div><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}">Directions<span class="sr-only"> to ${esc(x.name||'boat ramp')} (opens in a new tab)</span></a></div>`;
-  }).join('');
+   return `<div class="launch"><div><b>${esc(x.name||'Boat ramp (unnamed)')}</b><span class="meta">${x.d.toFixed(1)} mi away${bits?' · '+esc(bits):''}</span></div><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}">Directions ↗<span class="sr-only"> to ${esc(x.name||'boat ramp')} (opens in a new tab)</span></a></div>`;
+  }).join('')}</div>`;
  }catch(e){
-  box.innerHTML=`<p>We couldn’t find mapped public launches nearby.</p><div class="btn-row"><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent('public boat launch near '+(place||lat+','+lon))}">Search boat launches on Google Maps<span class="sr-only"> (opens in a new tab)</span></a></div>`;
+  box.innerHTML=`<p>We couldn’t find mapped public launches nearby.</p><div class="btn-row"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent('public boat launch near '+(place||lat+','+lon))}">Search boat launches on Google Maps ↗<span class="sr-only"> (opens in a new tab)</span></a></div>`;
  }
 }
 
@@ -768,7 +1041,7 @@ async function load(lat,lon,label,geo){
  $('wind').textContent=`${Math.round(c.wind_speed_10m)} mph ${compass(c.wind_direction_10m)}`;
  $('todayRange').textContent=`${fmt(days.temperature_2m_max[2])} / ${fmt(days.temperature_2m_min[2])}`;
  $('rain').textContent=`${days.precipitation_probability_max[2] ?? '—'}% chance`;
- $('updated').textContent=`${new Date().toLocaleString()} · live weather`;
+ $('updated').textContent=`${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · live weather`;
 
  const biome=biomeFor(lat,lon), season=seasonFor(lat);
  const inHg=isUS(geo&&geo.country)||(!(geo&&geo.country)&&lon<-60&&lat>15&&lat<72);
@@ -788,19 +1061,17 @@ async function load(lat,lon,label,geo){
     if(hp.length>3){ const avg=hp.reduce((a,b)=>a+b,0)/hp.length, delta=hp[hp.length-1]-hp[0], dir=delta>1?'rising':delta<-1?'falling':'steady';
       const val=inHg?`${(avg*0.029530).toFixed(2)} inHg`:`${Math.round(avg)} hPa`;
       const arrow=dir==='rising'?'<path d="M2 11 L8 3 L14 11"/>':dir==='falling'?'<path d="M2 5 L8 13 L14 5"/>':'<path d="M2 8 H14 M10 4 L14 8 L10 12"/>';
-      baro=`<span class="baro ${dir}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${arrow}</svg>Barometer ${dir} · ${val}</span>`; }
-    return `<div class="metric day"><div class="day-main"><b>${fmt(days.temperature_2m_max[i])} / ${fmt(days.temperature_2m_min[i])}</b><span>${dateLabel(day)} · ${weatherText(days.weather_code[i])}</span><span>Rain chance up to ${days.precipitation_probability_max[i] ?? '—'}%</span>${baro}</div><div class="wx" title="Cloud cover ${Math.round(cloud)}%, precipitation ${mm.toFixed(1)} mm">${wxIcon(cloud,mm,days.weather_code[i])}<span class="sr-only">Cloud cover about ${Math.round(cloud)} percent, precipitation about ${mm.toFixed(1)} millimeters</span></div></div>`;}).join('')}</div><p>Previous 48 hours: ${rainRecent.toFixed(1)} mm precipitation. Next 48 hours: ${rainNext.toFixed(1)} mm forecast precipitation; peak forecast wind ${Math.round(windNext)} mph. ${rainRecent>5?'Recent rainfall may have raised stream flow or clouded water.':'Little recent rain is indicated; stream flows may remain relatively low.'} ${rainNext>5?'Rain is forecast soon, so expect possible changes in stream clarity and flow.':'No major rain signal in the next 48 hours.'}</p>`;
+      baro=`<span class="baro ${dir}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${arrow}</svg>Barometer ${dir} · ${val}</span>`; }
+    return `<div class="metric day"><div class="day-top"><div><div class="day-when">${i===2?'Today':dateLabel(day)}</div><div class="day-hi-lo">${fmt(days.temperature_2m_max[i])} / ${fmt(days.temperature_2m_min[i])}</div></div><div class="wx" title="Cloud cover ${Math.round(cloud)}%, precipitation ${mm.toFixed(1)} mm">${wxIcon(cloud,mm,days.weather_code[i])}<span class="sr-only">Cloud cover about ${Math.round(cloud)} percent, precipitation about ${mm.toFixed(1)} millimeters</span></div></div><div class="day-meta">${weatherText(days.weather_code[i])} · ${days.precipitation_probability_max[i] ?? '—'}% rain</div>${baro}</div>`;}).join('')}</div><p style="margin-top:.85rem">Previous 48 hours: ${rainRecent.toFixed(1)} mm precipitation. Next 48 hours: ${rainNext.toFixed(1)} mm forecast precipitation; peak forecast wind ${Math.round(windNext)} mph. ${rainRecent>5?'Recent rainfall may have raised stream flow or clouded water.':'Little recent rain is indicated; stream flows may remain relatively low.'} ${rainNext>5?'Rain is forecast soon, so expect possible changes in stream clarity and flow.':'No major rain signal in the next 48 hours.'}</p>`;
 
  if(nearLake&&!(geo&&geo.state))geo={text:'',state:'New York',country:'United States'};
  renderFish(speciesSet(biome,lat,lon,nearLake),c.wind_speed_10m,rainRecent>5||rainNext>5,season,geo);
 
- // timing
  const rise=days.sunrise?.[2],set=days.sunset?.[2];
  const win={summer:['Dawn to mid-morning','Last 90 minutes before dark'],tropical:['Dawn to mid-morning','Last 90 minutes before dark'],winter:['Late morning to mid-afternoon','Dawn or the last hour of light'],spring:['Dawn and the last 2 hours of light','Midday warm-up'],fall:['Dawn and the last 2 hours of light','Midday warm-up']}[season];
  $('bestWindow').textContent=win[0];$('backupWindow').textContent=win[1];
  $('timingReason').textContent=`${rise&&set?`Sunrise ${timeLabel(rise)} · Sunset ${timeLabel(set)}. `:''}${SEASON_TIP[season]}`;
 
- // where to start
  const where={
   arctic:['Start at river mouths, inlet and outlet currents, and rocky points where cold water mixes.','Fish deeper basins for lake trout; work clear, moving water for char and grayling.','Weather can change fast and water is dangerously cold; wear a PFD and tell someone your plan.'],
   tropical:['Start along mangrove edges, reef edges, inlets, bridges and channels on moving tides.','Shade, structure and current breaks hold baitfish; watch for birds working the surface.','Heat and storms build quickly; carry water and watch the sky.'],
@@ -808,13 +1079,12 @@ async function load(lat,lon,label,geo){
   temperate:['Prioritize protected shoreline, bays and tributary mouths when the open water is rough.','Look for points, drop-offs, weed edges and docks; adjust depth to the season and water temperature.','Use the local reports below to confirm species and access for your exact waterbody.']
  }[biome];
  $('locations').innerHTML= nearLake
-  ? `<ul><li><b>Lake Ontario shoreline / pier:</b> cast spoons along safe, accessible edges; avoid exposed points when waves or wind build.</li><li><b>Fair Haven Bay and protected channels:</b> search perch schools over deeper flats and channel edges; use live bait or small plastics.</li><li><b>Nearby tributary mouths and streams:</b> check current flow and clarity; fish pools and seams for trout rather than fast riffles.</li></ul><p class="small">The location match is regional. The exact best access point depends on your position, access rules and lake conditions.</p>`
+  ? `<ul><li><b>Lake Ontario shoreline / pier:</b> cast spoons along safe, accessible edges; avoid exposed points when waves or wind build.</li><li><b>Fair Haven Bay and protected channels:</b> search perch schools over deeper flats and channel edges; use live bait or small plastics.</li><li><b>Nearby tributary mouths and streams:</b> check current flow and clarity; fish pools and seams for trout rather than fast riffles.</li></ul><p class="small" style="margin-top:.65rem">The location match is regional. The exact best access point depends on your position, access rules and lake conditions.</p>`
   : `<ul>${where.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
 
- // references
  const refs=[['https://www.takemefishing.org/','Take Me Fishing','License, regulation and “where to fish” finders for U.S. states.'],['https://open-meteo.com/en/docs','Open-Meteo API documentation','Hourly, daily and historical weather.'],['https://www.weather.gov/documentation/services-web-api','NOAA / National Weather Service API','Latest nearby station observations.'],['https://api.met.no/weatherapi/locationforecast/2.0/documentation','MET Norway Locationforecast','Independent global forecast model.']];
  if(nearLake)refs.unshift(['https://www.dec.ny.gov/things-to-do/freshwater-fishing','New York State DEC freshwater fishing','Regulations, access and species information.'],['https://www.waynecountytourism.com/2026/11/17/fishing-update/','Wayne County fishing update (Nov. 17, 2026)','Nearby Lake Ontario pier, stream and bay observations.'],['https://lakeamericafishingreport.com/','Lake Ontario live conditions','Buoy temperatures, wind and wave observations.']);
- $('sources').innerHTML=refs.map(([u,t,dsc])=>`<li><a class="btn btn-ghost" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗<span class="sr-only"> (opens in a new tab)</span></a><span class="small">${esc(dsc)}</span></li>`).join('');
+ $('sources').innerHTML=refs.map(([u,t,dsc])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗<span class="sr-only"> (opens in a new tab)</span></a><span class="small">${esc(dsc)}</span></li>`).join('');
 
  return {biome,place:label};
 }
@@ -822,7 +1092,7 @@ async function load(lat,lon,label,geo){
 /* ================= FLOW ================= */
 let busy=false;
 function setHeroStatus(t){$('heroStatus').textContent=t}
-function showDeep(){const deep=$('deep');deep.hidden=false;[...document.querySelectorAll('#deep .content>*')].forEach((el,i)=>el.style.setProperty('--i',i));buildEdgeFish();buildWeeds();}
+function showDeep(){$('deep').hidden=false;}
 async function generate(lat,lon,label){
  if(busy)return; busy=true; $('goBtn').classList.add('busy'); $('goBtn').setAttribute('aria-busy','true');
  try{
@@ -833,20 +1103,17 @@ async function generate(lat,lon,label){
   $('place').textContent='Loading…';
   const geo=await reverseGeo(lat,lon);
   if(!label)label=geo.text;
-  const info=await load(lat,lon,label,geo);
+  await load(lat,lon,label,geo);
   loadLaunches(lat,lon,label);
   await bgDone;
   setHeroStatus('Plan ready. Scroll down to read it.');
-  buildEdgeFish();
-  const returned=fishBack();                                                    // fish swims back home first
-  if(returned&&!reduceMotion)await new Promise(r=>setTimeout(r,1150));
   $('deep').scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
   setTimeout(()=>$('plan').focus({preventScroll:true}),700);
  }catch(err){
   failMsg(err.message||'Something went wrong while building your plan.');
  }finally{ busy=false; $('goBtn').classList.remove('busy'); $('goBtn').removeAttribute('aria-busy'); }
 }
-function failMsg(m){fishBack();setHeroStatus(m);$('altHero').hidden=false;$('place').textContent='Location unavailable';$('weatherSummary').textContent=m;}
+function failMsg(m){setHeroStatus(m);$('altHero').hidden=false;$('place').textContent='Location unavailable';$('weatherSummary').textContent=m;}
 function useCurrent(){
  if(!navigator.geolocation){failMsg('This browser does not support location access. Enter a location instead.');return;}
  setHeroStatus('Reading your location…');
@@ -857,28 +1124,23 @@ function useCurrent(){
  );
 }
 
-/* ----- Fish button: shrink while held, glow pulse after press ----- */
 const orb=$('goBtn'), glow=$('glow'); let glowTimer=null;
 const hold=on=>orb.classList.toggle('held',on);
 orb.addEventListener('pointerdown',()=>hold(true));
 ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>orb.addEventListener(ev,()=>hold(false)));
 orb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')hold(true)});
 orb.addEventListener('keyup',()=>hold(false));
-let fishOut=false; const fishSvg=orb.querySelector('svg');
-function fishAway(){fishOut=true;fishSvg.classList.remove('back');fishSvg.classList.add('away')}      // swims off, clipped by the button's edge
-function fishBack(){if(!fishOut)return false;fishOut=false;fishSvg.classList.remove('away');fishSvg.classList.add('back');fishSvg.addEventListener('animationend',()=>fishSvg.classList.remove('back'),{once:true});return true}
 orb.addEventListener('click',()=>{
- if(fishOut)return;
  glow.classList.add('boost'); clearTimeout(glowTimer);
- glowTimer=setTimeout(()=>glow.classList.remove('boost'),2000); // holds 2s, then eases back over 2s (CSS)
- fishAway(); useCurrent();
+ glowTimer=setTimeout(()=>glow.classList.remove('boost'),2000);
+ useCurrent();
 });
 
-/* ----- Alternate location menu ----- */
 const dlg=$('locDialog');
 function openDlg(){ $('results').innerHTML=''; $('locMsg').textContent=''; dlg.showModal(); setTimeout(()=>$('locInput').focus(),30); }
 $('altBtn').addEventListener('click',openDlg);
 $('altHero').addEventListener('click',openDlg);
+$('navSearch').addEventListener('click',openDlg);
 $('locClose').addEventListener('click',()=>dlg.close());
 $('useMine').addEventListener('click',()=>{window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});useCurrent();});
 $('toTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}));
@@ -902,33 +1164,6 @@ $('locForm').addEventListener('submit',async e=>{
  }catch(err){$('locMsg').textContent='Search failed. Check your connection and try again.';}
 });
 
-/* ================= UNDERWATER DECOR ================= */
-function buildEdgeFish(){
- const deep=$('deep'),box=$('edgeFish'); if(deep.hidden)return;
- const h=deep.offsetHeight; box.innerHTML='';
- const n=Math.max(8,Math.round(h/230)), cols=['#ffd166','#ff9f68','#9be7ff','#c3b1ff','#8de0b0','#ffadad'];
- for(let i=0;i<n;i++){
-  const left=i%2===0, size=26+Math.random()*30, col=cols[(Math.random()*cols.length)|0];
-  const el=document.createElement('div'); el.className='ef';
-  el.style.cssText=`top:${((i+Math.random()*.7)/n*(h-260))|0}px;${left?'left':'right'}:${(4+Math.random()*28)|0}px;width:${size}px;height:${size/2}px;--dx:${(left?1:-1)*(8+Math.random()*16)|0}px;--dy:${(-8-Math.random()*16)|0}px;animation-duration:${(5+Math.random()*5).toFixed(1)}s;animation-delay:-${(Math.random()*6).toFixed(1)}s`;
-  el.innerHTML=`<div style="width:100%;height:100%;transform:scaleX(${left?-1:1})"><svg viewBox="0 0 64 32" width="100%" height="100%"><path d="M4 16 C16 2 40 2 50 16 C40 30 16 30 4 16Z" fill="${col}"/><path d="M48 16 L62 5 L62 27Z" fill="${col}"/><circle cx="14" cy="14" r="2" fill="#03203a"/></svg></div>`;
-  box.appendChild(el);
- }
-}
-function buildWeeds(){
- const box=$('weeds'); box.innerHTML='';
- const n=Math.ceil(innerWidth/62), greens=['#2f8f4e','#3fae5f','#1f6f46','#5bc27a','#287a4b'];
- for(let i=0;i<n;i++){
-  const hgt=70+Math.random()*100, w=hgt*.4, g=greens[(Math.random()*greens.length)|0], g2=greens[(Math.random()*greens.length)|0];
-  const el=document.createElement('div'); el.className='weed';
-  el.style.cssText=`left:${(i/n*100+Math.random()*1.5).toFixed(2)}%;width:${w}px;height:${hgt}px;animation-duration:${(3.5+Math.random()*3).toFixed(1)}s;animation-delay:-${(Math.random()*4).toFixed(1)}s`;
-  el.innerHTML=`<svg viewBox="0 0 60 150" width="100%" height="100%" preserveAspectRatio="none"><path d="M30 150 C8 112 50 82 24 40 C20 26 27 10 30 0 C42 30 34 62 45 92 C54 118 40 136 37 150Z" fill="${g}"/><path d="M18 150 C4 120 26 100 12 70 C22 90 34 110 28 150Z" fill="${g2}" opacity=".9"/></svg>`;
-  box.appendChild(el);
- }
-}
-let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{buildEdgeFish();buildWeeds();},250)});
-
-/* ================= INIT ================= */
 setBackdrop('default');
 </script>
 </body>
